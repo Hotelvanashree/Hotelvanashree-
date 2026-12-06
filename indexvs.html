@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>हॉटेल वनश्री – ऑर्डर व्यवस्थापन</title>
+<style>
+:root{--g:#0b3d2e;--g2:#14543f;--r:#b3261e;--gold:#c9a54a;--bg:#f6f4ee;--ink:#1d2a24}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Noto Sans Devanagari','Mangal',sans-serif;font-size:18px;background:var(--bg);color:var(--ink);line-height:1.45}
+button,input,select,textarea{font:inherit}
+header{background:var(--g);color:#fff;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}
+.brand{padding:10px 14px 4px;font-size:1.4rem;font-weight:700;letter-spacing:.5px}
+.brand small{display:block;font-size:.75rem;font-weight:400;color:var(--gold)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px 10px 8px}
+nav button{background:transparent;color:#fff;border:1px solid transparent;padding:10px 14px;font-size:1rem;border-radius:6px;white-space:nowrap;cursor:pointer}
+nav button.on{background:#fff;color:var(--g);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:14px}
+footer{max-width:1000px;margin:0 auto;padding:10px 14px 30px;font-size:.78rem;color:#6b6b60}
+h2{margin:.2rem 0 .8rem;color:var(--g)} h3{margin:.8rem 0 .4rem;color:var(--g)}
+.card{background:#fff;border:1px solid #e3dfd2;border-radius:8px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-left:4px solid var(--g);border-radius:6px;padding:10px 12px}
+.stat.r{border-color:var(--r)} .stat.y{border-color:var(--gold)}
+.stat b{display:block;font-size:1.5rem;color:var(--g)} .stat small{color:#5b655f}
+button{cursor:pointer}
+.btn,.acts button,.modalbar button{background:var(--g);color:#fff;border:0;padding:11px 16px;border-radius:8px;font-size:1rem}
+.btn.red,.acts .red{background:var(--r)} .btn.gold{background:var(--gold);color:#222}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+label{display:block;font-size:1rem;margin:8px 0 3px;color:#43504a}
+input,select,textarea{width:100%;padding:9px;border:1px solid #c9c5b6;border-radius:6px;background:#fff}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.dish{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #ddd}
+.dish span{flex:1}.dish input{width:80px;text-align:center}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}.acts button{padding:10px 13px;font-size:.95rem}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.75rem;color:#fff;background:#777}
+.b.g{background:#1f7a4d}.b.y{background:#b8891d}.b.r{background:var(--r)}
+.sPending{background:#b8891d}.sConfirmed{background:#2a6fb0}.sCompleted{background:#1f7a4d}.sCancelled{background:var(--r)}
+.warn{background:#fdecea;border:1px solid var(--r);color:#7a1510;padding:10px;border-radius:6px;margin-bottom:10px}
+.note{background:#fbf5e3;border:1px solid var(--gold);padding:10px;border-radius:6px;margin-bottom:10px;font-size:.9rem}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #e6e2d4;font-size:.9rem}
+th{background:#eef3ef;color:var(--g)} td.n,th.n{text-align:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{padding:6px 12px;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:20px}.tabs button.on{background:var(--g);color:#fff}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;overflow:auto;padding:10px}
+#modal.on{display:block}.mbox{background:#fff;max-width:760px;margin:0 auto;border-radius:8px;padding:14px}
+.modalbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.bill{border:2px solid var(--g);padding:18px;font-family:system-ui,'Noto Sans Devanagari',sans-serif;color:#000}
+.bill h1{margin:0;text-align:center;color:var(--g);letter-spacing:2px}.bill .c{text-align:center;margin:2px 0 10px;color:var(--r);font-weight:700}
+.bill hr{border:0;border-top:2px solid var(--gold);margin:10px 0}
+.bill .tot td{font-weight:700}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%}
+#toast.on{opacity:1}
+@media print{
+ header,footer,.no-print,.modalbar,#toast{display:none!important}
+ body{background:#fff}body.mo #app{display:none}
+ #modal{position:static;background:none;padding:0;display:block}.mbox{padding:0;max-width:none}
+ .bill{border:2px solid #000}@page{size:A4;margin:12mm}
+ .card{break-inside:avoid}
+}
+
+</style></head>
+<body>
+<div id="app">
+<header><div class="brand">हॉटेल वनश्री<small>ऑर्डर बुकिंग व बिल</small></div>
+<nav>
+<button data-v="dash" onclick="go('dash')">मुख्य पान</button>
+<button data-v="neworder" onclick="go('neworder')">नवीन ऑर्डर</button>
+<button data-v="orders" onclick="go('orders')">सर्व ऑर्डर</button>
+<button data-v="search" onclick="go('search')">बिल शोधा</button>
+<button data-v="menuV" onclick="go('menuV')">मेनू</button>
+<button data-v="reports" onclick="go('reports')">रिपोर्ट</button>
+<button data-v="backup" onclick="go('backup')">बॅकअप</button>
+</nav></header>
+<main id="main"></main>
+<footer>माहिती फक्त याच फोन/कॉम्प्युटरच्या ब्राउझरमध्ये सेव्ह होते. ब्राउझरचा डेटा क्लिअर केला किंवा फोन हरवला/खराब झाला तर माहिती जाऊ शकते. रोज बॅकअप घ्या.</footer>
+</div>
+<div id="modal"></div><div id="toast"></div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const R=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
+const fd=d=>{const[y,m,x]=d.split('-');return x+'-'+m+'-'+y};
+const ft=i=>new Date(i).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+const fdt=i=>new Date(i).toLocaleString('en-IN');
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const ADV=200,CUTOFF=16;const T={Pending:'प्रलंबित',Confirmed:'पक्की',Completed:'पूर्ण',Cancelled:'रद्द','Advance Pending':'अॅडव्हान्स बाकी','Advance Received':'अॅडव्हान्स मिळाला','Fully Paid':'पूर्ण पैसे मिळाले',Cash:'रोख','Cash/Manual':'रोख',UPI:'UPI',Card:'कार्ड',Other:'इतर'},K={name:'नाव',mobile:'मोबाईल',mobile2:'दुसरा मोबाईल',date:'तारीख',people:'माणसे',notes:'सूचना',status:'स्थिती'};
+const paid=o=>sum(o.payments||[],p=>p.amt);
+const bal=o=>Math.max(0,o.total-paid(o));
+const pstat=o=>o.total>0&&paid(o)>=o.total?'Fully Paid':paid(o)>0?'Advance Received':'Advance Pending';
+const closed=()=>!override&&new Date().getHours()>=CUTOFF;
+let menu=[],orders=[],cfg={upi:''},override=false,cur='dash',ordP='today';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000)}
+
+/* ---------- IndexedDB ---------- */
+let db;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('vanashreeDB',1);
+ r.onupgradeneeded=e=>{const d=e.target.result;d.createObjectStore('orders',{keyPath:'id'});d.createObjectStore('menu',{keyPath:'id',autoIncrement:true});d.createObjectStore('meta',{keyPath:'k'})};
+ r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)});
+const tx=(s,m,f)=>new Promise((res,rej)=>{const t=db.transaction(s,m);const o=f(t.objectStore(s));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const all=s=>tx(s,'readonly',o=>o.getAll());
+const get=(s,k)=>tx(s,'readonly',o=>o.get(k));
+const put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
+const del=(s,k)=>tx(s,'readwrite',o=>o.delete(k));
+async function load(){
+ menu=(await all('menu')).sort((a,b)=>a.id-b.id);
+ orders=(await all('orders')).sort((a,b)=>b.created.localeCompare(a.created));
+ const u=await get('meta','upi');cfg.upi=u?u.v:'';
+}
+async function nextBill(){
+ const d=todayStr().replace(/-/g,'');let m=(await get('meta','seq'+d))||{k:'seq'+d,n:0},b;
+ do{m.n++;b='VAN-'+d+'-'+pad(m.n).padStart(4,'0')}while(orders.some(o=>o.bill===b));
+ await put('meta',m);return b;
+}
+
+/* ---------- navigation / modal ---------- */
+const V={dash:()=>dash(),neworder:a=>form(a),orders:()=>ordersV(),search:()=>searchV(),menuV:()=>menuV(),reports:()=>reports(),backup:()=>backup()};
+function go(v,a){closeM();cur=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));V[v](a);window.scrollTo(0,0)}
+function modal(h){$('#modal').innerHTML='<div class="mbox">'+h+'</div>';$('#modal').classList.add('on');document.body.classList.add('mo')}
+function closeM(){$('#modal').classList.remove('on');$('#modal').innerHTML='';document.body.classList.remove('mo')}
+function doOverride(){if(confirm('मालकाची परवानगी: ४ वाजल्यानंतरही नवीन ऑर्डर घ्यायची का?')){override=true;toast('आता नवीन ऑर्डर घेता येतील');go(cur)}}
+const closedBox=()=>closed()?`<div class="warn"><b>आजची ऑर्डर बुकिंग बंद आहे.</b> ऑर्डर फक्त दुपारी ४:०० वाजेपर्यंत घेतल्या जातात. <button class="btn red" onclick="doOverride()">तरीही ऑर्डर घ्या (मालक)</button></div>`:'';
+
+/* ---------- shared list rendering ---------- */
+const mob=o=>esc(o.mobile)+(o.mobile2?' / '+esc(o.mobile2):'');
+const badge=o=>{const s=pstat(o);return `<span class="b ${s==='Fully Paid'?'g':s==='Advance Received'?'y':'r'}">${T[s]}</span>`};
+const row=o=>`<div class="card row"><div><b>${esc(o.bill)}</b> · ${esc(o.name||'नाव नाही')} · ${mob(o)}<br><small>${fd(o.date)} · ${o.people} माणसे · ${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}</small><br><span class="b s${o.status}">${T[o.status]}</span> ${badge(o)} <b>${R(o.total)}</b> <small>बाकी ${R(bal(o))}</small></div>
+<div class="acts"><button onclick="showBill('${o.id}')">बिल</button><button onclick="detail('${o.id}')">माहिती</button><button onclick="go('neworder','${o.id}')">बदल करा</button><button class="red" onclick="delOrder('${o.id}')">काढून टाका</button></div></div>`;
+const list=a=>a.length?a.map(row).join(''):'<div class="card">एकही ऑर्डर सापडली नाही.</div>';
+function range(p){const n=new Date(),t=dstr(n);
+ if(p==='today')return[t,t];
+ if(p==='week'){const d=new Date(n);d.setDate(n.getDate()-((n.getDay()+6)%7));const e=new Date(d);e.setDate(d.getDate()+6);return[dstr(d),dstr(e)]}
+ if(p==='month')return[n.getFullYear()+'-'+pad(n.getMonth()+1)+'-01',dstr(new Date(n.getFullYear(),n.getMonth()+1,0))];
+ return['0000-01-01','9999-12-31']}
+
+/* ---------- dashboard ---------- */
+function dash(){
+ const t=todayStr(),live=orders.filter(o=>o.status!=='Cancelled'),td=live.filter(o=>o.date===t);
+ const up=td.filter(o=>o.status==='Pending'||o.status==='Confirmed');
+ $('#main').innerHTML=`${closedBox()}
+ <h2>मुख्य पान</h2>
+ <div class="grid">
+ <div class="stat"><b>${td.length}</b><small>आजच्या एकूण ऑर्डर</small></div>
+ <div class="stat"><b>${new Set(td.map(o=>o.mobile)).size}</b><small>आजचे एकूण ग्राहक</small></div>
+ <div class="stat y"><b>${R(sum(td,o=>o.total))}</b><small>एकूण रक्कम (आजच्या ऑर्डरची)</small></div>
+ <div class="stat"><b>${R(sum(td,paid))}</b><small>मिळालेला अॅडव्हान्स</small></div>
+ <div class="stat r"><b>${R(sum(td,bal))}</b><small>बाकी रक्कम</small></div>
+ <div class="stat"><b>${up.length}</b><small>आजच्या पुढील ऑर्डर</small></div></div>
+ <div class="quick"><button class="btn" onclick="go('neworder')">नवीन ऑर्डर</button><button class="btn" onclick="go('orders')">सर्व ऑर्डर</button><button class="btn" onclick="go('search')">बिल शोधा</button><button class="btn" onclick="ordP='today';go('orders')">आजच्या ऑर्डर</button><button class="btn gold" onclick="go('menuV')">मेनू बदला</button></div>
+ <div id="bk"></div><h3>आजच्या पुढील ऑर्डर</h3>${list(up)}`;
+ get('meta','lastBackup').then(m=>{const old=!m||(Date.now()-m.v)>7*864e5;if(old&&orders.length)$('#bk').innerHTML=`<div class="note">${m?'७ दिवसांपासून बॅकअप घेतलेला नाही.':'अजून बॅकअप घेतलेला नाही.'} <a href="#" onclick="go('backup');return false">आत्ता बॅकअप घ्या</a>.</div>`});
+}
+
+/* ---------- new / edit order ---------- */
+function form(id){
+ const o=id?orders.find(x=>x.id===id):null,isC=!o&&closed();
+ const rows=menu.filter(m=>m.active||(o&&o.items.some(i=>i.name===m.name))).map(m=>({name:m.name,price:((o&&o.items.find(i=>i.name===m.name))||m).price}));
+ if(o)o.items.forEach(i=>{if(!menu.some(m=>m.name===i.name))rows.push({name:i.name,price:i.price})});
+ const q=n=>o?(o.items.find(i=>i.name===n)||{qty:''}).qty:'';
+ $('#main').innerHTML=`${closedBox()}<h2>${o?'ऑर्डर बदला '+esc(o.bill):'नवीन ऑर्डर'}</h2>
+ <div class="card"><div class="f2">
+ <div><label>ग्राहकाचे नाव (नसले तरी चालेल)</label><input id="fn" value="${esc(o?o.name:'')}"></div>
+ <div><label>मोबाईल नंबर (आवश्यक)</label><input id="fm" inputmode="numeric" maxlength="10" value="${esc(o?o.mobile:'')}"></div>
+ <div><label>दुसरा मोबाईल नंबर (असल्यास)</label><input id="fm2" inputmode="numeric" maxlength="10" value="${esc(o?o.mobile2||'':'')}"></div>
+ <div><label>ऑर्डरची तारीख</label><input type="date" id="fd" ${o?'':'min="'+todayStr()+'"'} value="${o?o.date:todayStr()}"></div>
+ <div><label>किती माणसे</label><input type="number" id="fp" min="1" value="${o?o.people:''}"></div>
+ <div><label>फोन आल्याची वेळ</label><input id="fc" disabled value="${o?fdt(o.callTime):'सेव्ह केल्यावर आपोआप नोंद होईल'}"></div>
+ <div><label>ऑर्डरची स्थिती</label><select id="fs">${['Pending','Confirmed','Completed','Cancelled'].map(s=>`<option value="${s}" ${o&&o.status===s?'selected':''}>${T[s]}</option>`).join('')}</select></div></div>
+ <h3>ऑर्डरमधील पदार्थ</h3>${rows.length?rows.map(r=>`<div class="dish"><span>${esc(r.name)} – ${R(r.price)}</span><input type="number" min="0" class="q" data-n="${esc(r.name)}" data-p="${r.price}" value="${q(r.name)}" placeholder="संख्या" oninput="calc()"></div>`).join(''):'<div class="note">एकही पदार्थ चालू नाही. मेनूमध्ये पदार्थ जोडा किंवा चालू करा.</div>'}
+ <label>विशेष सूचना</label><textarea id="fi" rows="2">${esc(o?o.notes:'')}</textarea></div>
+ ${o?'':`<div class="card"><h3>अॅडव्हान्स (आगाऊ) रक्कम (${R(ADV)})</h3>
+ <label><input type="radio" name="adv" value="none" checked onchange="calc()" style="width:auto"> अजून अॅडव्हान्स मिळाला नाही</label>
+ <label><input type="radio" name="adv" value="manual" onchange="calc()" style="width:auto"> ${R(ADV)} अॅडव्हान्स मिळाला (रोख)</label>
+ <label><input type="radio" name="adv" value="upi" onchange="calc()" style="width:auto"> UPI ने अॅडव्हान्स (तपासल्यानंतरच "मिळाला" होईल)</label>
+ <div id="upibox"></div></div>`}
+ <div class="card" id="sum"></div>
+ <button class="btn" id="sv" onclick="saveOrder('${o?o.id:''}')" ${isC?'disabled':''}>${o?'ऑर्डर अपडेट करा':'ऑर्डर सेव्ह करा व बिल काढा'}</button>
+ <button class="btn ghost" onclick="go('dash')">रद्द करा</button>`;
+ calc();
+}
+function lines(){return[...document.querySelectorAll('.q')].map(i=>({name:i.dataset.n,price:+i.dataset.p,qty:parseInt(i.value)||0})).filter(i=>i.qty>0)}
+function calc(){
+ const L=lines(),t=sum(L,i=>i.price*i.qty),o=$('#sv')&&$('#sv').getAttribute('onclick').match(/'(.*)'/)[1];
+ const ex=o?orders.find(x=>x.id===o):null,a=document.querySelector('input[name=adv]:checked'),av=a?a.value:null;
+ const adv=ex?paid(ex):av==='manual'?Math.min(ADV,t):0;
+ if(av!==null){const u=$('#upibox');u.innerHTML=av==='upi'?(cfg.upi?`<div class="note"><b>${R(ADV)}</b> हे UPI आयडी <b>${esc(cfg.upi)}</b> वर पाठवा ${/Android|iPhone/i.test(navigator.userAgent)?`<a href="upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=Hotel%20Vanashree&am=${ADV}&cu=INR">(UPI अॅप उघडा)</a>`:''}<br>कर्मचाऱ्याने तपासेपर्यंत स्थिती <b>अॅडव्हान्स बाकी</b> राहील.</div>`:'<div class="warn">UPI आयडी टाकलेला नाही. बॅकअप पेजवर टाका. तोपर्यंत स्थिती अॅडव्हान्स बाकी राहील.</div>'):''}
+ $('#sum').innerHTML=`<table><tr><th>पदार्थ</th><th class="n">संख्या</th><th class="n">दर</th><th class="n">रक्कम</th></tr>${L.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${R(i.price)}</td><td class="n">${R(i.price*i.qty)}</td></tr>`).join('')||'<tr><td colspan="4">काहीही निवडलेले नाही</td></tr>'}
+ <tr><td colspan="3">एकूण बिल</td><td class="n"><b>${R(t)}</b></td></tr><tr><td colspan="3">अॅडव्हान्स दिला</td><td class="n">${R(adv)}</td></tr><tr><td colspan="3">बाकी रक्कम</td><td class="n"><b>${R(Math.max(0,t-adv))}</b></td></tr></table>`;
+}
+async function saveOrder(id){
+ const o=id?orders.find(x=>x.id===id):null,L=lines(),t=sum(L,i=>i.price*i.qty);
+ const m=$('#fm').value.trim(),m2=$('#fm2').value.trim(),p=parseInt($('#fp').value),d=$('#fd').value,st=$('#fs').value;
+ if(!/^\d{10}$/.test(m))return toast('बरोबर १० अंकी मोबाईल नंबर टाका');
+ if(m2&&!/^\d{10}$/.test(m2))return toast('दुसरा मोबाईल नंबर बरोबर १० अंकी टाका');
+ if(!d)return toast('ऑर्डरची तारीख निवडा');
+ if(!o&&d<todayStr())return toast('मागची तारीख घेता येणार नाही');
+ if(!(p>=1))return toast('किती माणसे ते टाका');
+ if(!L.length)return toast('किमान एक पदार्थ व संख्या टाका');
+ if(!o&&closed())return toast("आजची ऑर्डर बुकिंग बंद आहे.");
+ if(o&&st==='Cancelled'&&o.status!=='Cancelled'&&!confirm('ही ऑर्डर रद्द करायची का?'))return;
+ const now=new Date().toISOString(),sig=x=>x.items.map(i=>i.qty+'x'+i.name+'@'+i.price).join(', ');
+ let n;
+ if(o){n=JSON.parse(JSON.stringify(o));Object.assign(n,{name:$('#fn').value.trim(),mobile:m,mobile2:m2,date:d,people:p,items:L,notes:$('#fi').value.trim(),status:st,total:t});
+  const ch=[];if(o.total!==t||sig(o)!==sig(n))ch.push(`पदार्थ: [${sig(o)}] → [${sig(n)}]; एकूण ${R(o.total)} → ${R(t)}`);
+  ['name','mobile','mobile2','date','people','notes','status'].forEach(k=>{if((o[k]||'')!==(n[k]||''))ch.push(`${K[k]}:  "${o[k]}" → "${n[k]}"`)});
+  n.history.push({at:now,action:'बदल केला',detail:ch.join('; ')||'काही बदल नाही'});
+ }else{
+  const av=(document.querySelector('input[name=adv]:checked')||{}).value;
+  n={id:'o'+Date.now()+Math.random().toString(36).slice(2,6),bill:await nextBill(),name:$('#fn').value.trim(),mobile:m,mobile2:m2,date:d,people:p,items:L,notes:$('#fi').value.trim(),callTime:now,created:now,status:st,total:t,payments:[],upiPending:av==='upi',history:[{at:now,action:'तयार केली',detail:'एकूण '+R(t)}]};
+  if(av==='manual'){const a=Math.min(ADV,t);n.payments.push({at:now,amt:a,mode:'Cash/Manual',ref:''});n.history.push({at:now,action:'पैसे',detail:R(a)+' अॅडव्हान्स मिळाला (रोख)'})}
+ }
+ await put('orders',n);await load();toast(o?'ऑर्डर अपडेट झाली':'ऑर्डर सेव्ह झाली. बिल '+n.bill);showBill(n.id);
+}
+async function delOrder(id){
+ const o=orders.find(x=>x.id===id);
+ if(!confirm(`बिल ${o.bill} कायमचे काढून टाकायचे का? हे परत मिळणार नाही.\n(सूचना: रेकॉर्ड ठेवायचा असेल तर "रद्द" स्थिती निवडा.)`))return;
+ await del('orders',id);await load();closeM();toast('ऑर्डर काढून टाकली');go(cur)}
+
+/* ---------- bill ---------- */
+const BILLCSS='body{font-family:system-ui,sans-serif;max-width:700px;margin:20px auto}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #ccc;text-align:left}.n{text-align:right}h1,.c{text-align:center}';
+function billHTML(o){
+ return `<div class="bill"><h1>हॉटेल वनश्री</h1><div class="c">ऑर्डर बुकिंग पावती</div><hr>
+ <table><tr><td><b>बिल क्र.:</b> ${esc(o.bill)}</td><td><b>तारीख:</b> ${fd(o.date)}</td></tr>
+ <tr><td><b>ग्राहक:</b> ${esc(o.name||'-')}</td><td><b>मोबाईल:</b> ${mob(o)}</td></tr>
+ <tr><td><b>फोन आल्याची वेळ:</b> ${fdt(o.callTime)}</td><td><b>माणसे:</b> ${o.people}</td></tr></table><hr>
+ <table><tr><th>पदार्थ</th><th class="n">संख्या</th><th class="n">दर</th><th class="n">रक्कम</th></tr>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${R(i.price)}</td><td class="n">${R(i.price*i.qty)}</td></tr>`).join('')}
+ <tr class="tot"><td colspan="3">एकूण रक्कम</td><td class="n">${R(o.total)}</td></tr>
+ <tr><td colspan="3">अॅडव्हान्स दिला</td><td class="n">${R(paid(o))}</td></tr>
+ <tr class="tot"><td colspan="3">बाकी रक्कम</td><td class="n">${R(bal(o))}</td></tr></table><hr>
+ <p><b>पैशांची स्थिती:</b> ${T[pstat(o)]} &nbsp; <b>ऑर्डर स्थिती:</b> ${T[o.status]}</p>${o.notes?`<p><b>सूचना:</b> ${esc(o.notes)}</p>`:''}
+ <p style="text-align:center;font-size:.85rem">हॉटेल वनश्रीला भेट दिल्याबद्दल धन्यवाद</p></div>`}
+function showBill(id){const o=orders.find(x=>x.id===id);
+ modal(`<div class="modalbar"><button onclick="window.print()">बिल प्रिंट करा</button><button onclick="pdfHint()">PDF डाउनलोड करा</button><button onclick="saveBill('${id}')">बिल सेव्ह करा</button><button onclick="detail('${id}')">माहिती</button><button onclick="closeM()">बंद करा</button></div>${billHTML(o)}`)}
+function pdfHint(){toast('प्रिंट विंडोमध्ये प्रिंटर म्हणून "Save as PDF" निवडा');setTimeout(()=>window.print(),900)}
+function saveBill(id){const o=orders.find(x=>x.id===id);
+ const b=new Blob([`<!DOCTYPE html><meta charset="utf-8"><title>${esc(o.bill)}</title><style>${BILLCSS}</style>${billHTML(o)}`],{type:'text/html'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.bill+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('बिल फाईल डाउनलोडमध्ये सेव्ह झाली')}
+
+/* ---------- details, payments, status ---------- */
+function detail(id){
+ const o=orders.find(x=>x.id===id),b=bal(o);
+ const upi=o.upiPending&&b>0?`<div class="note"><b>UPI अॅडव्हान्स तपासायचा आहे.</b> आधी UPI अॅप / बँक SMS मध्ये पैसे आले का ते बघा.<label>UPI ट्रान्झॅक्शन आयडी</label><input id="ur"><br><br><button class="btn" onclick="verifyUPI('${id}')">तपासले, ${R(Math.min(ADV,b))} मिळाले असे नोंदवा</button></div>`:'';
+ modal(`<div class="modalbar"><button onclick="showBill('${id}')">बिल बघा</button><button onclick="go('neworder','${id}')">ऑर्डर बदला</button><button onclick="closeM()">बंद करा</button></div>
+ <h3>${esc(o.bill)} · ${esc(o.name||'नाव नाही')} · ${mob(o)}</h3>
+ <p>${fd(o.date)} · ${o.people} माणसे · एकूण <b>${R(o.total)}</b> · मिळाले ${R(paid(o))} · बाकी <b>${R(b)}</b> · ${badge(o)}</p>
+ <label>ऑर्डरची स्थिती</label><select onchange="setStatus('${id}',this.value)">${['Pending','Confirmed','Completed','Cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${T[s]}</option>`).join('')}</select>
+ ${upi}
+ ${b>0?`<h3>पैसे नोंदवा</h3><div class="f2"><div><label>रक्कम</label><input id="pa" type="number" min="1" max="${b}" value="${b}"></div><div><label>कसे दिले</label><select id="pm"><option value="Cash">रोख</option><option value="UPI">UPI</option><option value="Card">कार्ड</option><option value="Other">इतर</option></select></div><div><label>UPI असल्यास ट्रान्झॅक्शन आयडी (आवश्यक)</label><input id="pr"></div></div><br><button class="btn" onclick="recPay('${id}')">पैसे सेव्ह करा</button>`:''}
+ <h3>पैशांचा तपशील</h3><table><tr><th>वेळ</th><th>प्रकार</th><th>आयडी</th><th class="n">रक्कम</th></tr>${(o.payments||[]).map(p=>`<tr><td>${fdt(p.at)}</td><td>${T[p.mode]||esc(p.mode)}</td><td>${esc(p.ref)}</td><td class="n">${R(p.amt)}</td></tr>`).join('')||'<tr><td colspan="4">अजून पैसे नाहीत</td></tr>'}</table>
+ <h3>बदलांचा इतिहास</h3><table>${o.history.map(h=>`<tr><td>${fdt(h.at)}</td><td>${esc(h.action)}</td><td>${esc(h.detail)}</td></tr>`).join('')}</table>`)}
+async function addPay(o,amt,mode,ref){
+ const now=new Date().toISOString();o.payments.push({at:now,amt,mode,ref});
+ o.history.push({at:now,action:'पैसे',detail:`${R(amt)} मिळाले (${T[mode]||mode})${ref?' ('+ref+')':''}`});
+ if(mode==='UPI')o.upiPending=false;await put('orders',o);await load();toast('पैसे सेव्ह झाले');detail(o.id)}
+function verifyUPI(id){const o=orders.find(x=>x.id===id),r=$('#ur').value.trim();if(!r)return toast('ट्रान्झॅक्शन आयडी टाका');addPay(o,Math.min(ADV,bal(o)),'UPI',r)}
+function recPay(id){const o=orders.find(x=>x.id===id),a=parseFloat($('#pa').value),m=$('#pm').value,r=$('#pr').value.trim();
+ if(!(a>0)||a>bal(o))return toast('जास्तीत जास्त '+R(bal(o))+' पर्यंत रक्कम टाका');if(m==='UPI'&&!r)return toast('UPI ट्रान्झॅक्शन आयडी टाका');addPay(o,a,m,r)}
+async function setStatus(id,s){const o=orders.find(x=>x.id===id);if(s===o.status)return;
+ if(s==='Cancelled'&&!confirm('ही ऑर्डर रद्द करायची का?')){return detail(id)}
+ o.history.push({at:new Date().toISOString(),action:'स्थिती',detail:T[o.status]+' → '+T[s]});o.status=s;await put('orders',o);await load();toast('स्थिती बदलली');detail(id)}
+
+/* ---------- orders & search ---------- */
+function ordersV(){
+ $('#main').innerHTML=`<h2>सर्व ऑर्डर</h2><div class="tabs">${[['today','आज'],['week','या आठवड्यात'],['month','या महिन्यात'],['all','सर्व']].map(([k,l])=>`<button class="${ordP===k?'on':''}" onclick="ordP='${k}';ordersV()">${l}</button>`).join('')}</div>
+ <div class="f2"><div><label>पासून</label><input type="date" id="of" onchange="ordP='custom';ordList()"></div><div><label>पर्यंत</label><input type="date" id="ot" onchange="ordP='custom';ordList()"></div>
+ <div><label>स्थिती</label><select id="os" onchange="ordList()"><option value="">सर्व</option>${['Pending','Confirmed','Completed','Cancelled'].map(s=>`<option value="${s}">${T[s]}</option>`).join('')}</select></div></div><div id="ol" style="margin-top:10px"></div>`;ordList()}
+function ordList(){
+ let[f,t]=ordP==='custom'?[$('#of').value||'0000-01-01',$('#ot').value||'9999-12-31']:range(ordP);
+ const s=$('#os').value,a=orders.filter(o=>o.date>=f&&o.date<=t&&(!s||o.status===s)).sort((x,y)=>y.date.localeCompare(x.date));
+ $('#ol').innerHTML=`<p><b>${a.length}</b> ऑर्डर · एकूण  ${R(sum(a.filter(o=>o.status!=='Cancelled'),o=>o.total))}</p>`+list(a)}
+function searchV(){
+ $('#main').innerHTML=`<h2>बिल शोधा</h2><div class="card"><div class="f2">
+ <div><label>मोबाईल नंबर (कोणताही एक)</label><input id="sm" inputmode="numeric" oninput="doSearch()"></div><div><label>बिल क्रमांक</label><input id="sb" oninput="doSearch()"></div>
+ <div><label>ग्राहकाचे नाव</label><input id="sn" oninput="doSearch()"></div><div><label>ऑर्डरची तारीख</label><input type="date" id="sd" onchange="doSearch()"></div></div></div><div id="sr"></div>`;doSearch()}
+function doSearch(){
+ const m=$('#sm').value.trim(),b=$('#sb').value.trim().toLowerCase(),n=$('#sn').value.trim().toLowerCase(),d=$('#sd').value;
+ if(!m&&!b&&!n&&!d)return $('#sr').innerHTML='<div class="note">शोधण्यासाठी मोबाईल नंबर, बिल क्रमांक, नाव किंवा तारीख टाका.</div>';
+ const a=orders.filter(o=>(!m||(o.mobile.includes(m)||(o.mobile2||'').includes(m)))&&(!b||o.bill.toLowerCase().includes(b))&&(!n||(o.name||'').toLowerCase().includes(n))&&(!d||o.date===d));
+ const live=a.filter(o=>o.status!=='Cancelled');
+ $('#sr').innerHTML=`<p><b>${a.length}</b> बिल${m?` · एकूण बिल ${R(sum(live,o=>o.total))} · बाकी ${R(sum(live,bal))}`:''}</p>`+list(a)}
+
+/* ---------- menu ---------- */
+function menuV(){
+ $('#main').innerHTML=`<h2>मेनू बदला</h2><div class="note">नाव किंवा दर बदलल्यास तो फक्त नवीन ऑर्डरला लागू होतो. जुन्या बिलांवर जुनेच दर राहतात.</div>
+ ${menu.map(m=>`<div class="card"><div class="f2"><div><label>पदार्थाचे नाव</label><input id="mn${m.id}" value="${esc(m.name)}"></div><div><label>दर (₹)</label><input id="mp${m.id}" type="number" min="1" value="${m.price}"></div></div>
+ <div class="row" style="margin-top:8px"><label><input type="checkbox" id="ma${m.id}" style="width:auto" ${m.active?'checked':''}> चालू (ऑर्डरसाठी उपलब्ध)</label><button class="btn" onclick="saveDish(${m.id})">बदल सेव्ह करा</button></div></div>`).join('')}
+ <div class="card"><h3>नवीन पदार्थ जोडा</h3><div class="f2"><div><label>पदार्थाचे नाव</label><input id="nn"></div><div><label>दर (₹)</label><input id="np" type="number" min="1"></div></div><br><button class="btn gold" onclick="addDish()">पदार्थ जोडा</button></div>`}
+const dupe=(n,id)=>menu.some(m=>m.id!==id&&m.name.toLowerCase()===n.toLowerCase());
+async function saveDish(id){const n=$('#mn'+id).value.trim(),p=parseFloat($('#mp'+id).value);
+ if(!n||!(p>0))return toast('नाव व दर टाका (दर ० पेक्षा जास्त हवा)');if(dupe(n,id))return toast('हे नाव आधीच आहे');
+ await put('menu',{id,name:n,price:p,active:$('#ma'+id).checked});await load();toast('पदार्थ सेव्ह झाला');menuV()}
+async function addDish(){const n=$('#nn').value.trim(),p=parseFloat($('#np').value);
+ if(!n||!(p>0))return toast('नाव व दर टाका (दर ० पेक्षा जास्त हवा)');if(dupe(n,0))return toast('हे नाव आधीच आहे');
+ await put('menu',{name:n,price:p,active:true});await load();toast('पदार्थ जोडला');menuV()}
+
+/* ---------- reports ---------- */
+let rt='sales';
+function reports(){const[f,t]=range('month');
+ $('#main').innerHTML=`<h2>रिपोर्ट</h2><div class="card no-print"><div class="f2"><div><label>रिपोर्ट</label><select id="rr" onchange="rt=this.value;rep()"><option value="sales">रोजची विक्री</option><option value="adv">अॅडव्हान्स रिपोर्ट</option><option value="pend">बाकी पैसे</option></select></div>
+ <div><label>पासून</label><input type="date" id="rf" value="${f}" onchange="rep()"></div><div><label>पर्यंत</label><input type="date" id="rtt" value="${t}" onchange="rep()"></div></div><br>
+ <button class="btn ghost" onclick="setR('today')">आज</button> <button class="btn ghost" onclick="setR('week')">या आठवड्यात</button> <button class="btn ghost" onclick="setR('month')">या महिन्यात</button> <button class="btn" onclick="window.print()">रिपोर्ट प्रिंट करा</button></div><div id="rb"></div>`;$('#rr').value=rt;rep()}
+function setR(p){const[f,t]=range(p);$('#rf').value=f;$('#rtt').value=t;rep()}
+function rep(){
+ const f=$('#rf').value||'0000-01-01',t=$('#rtt').value||'9999-12-31';
+ const a=orders.filter(o=>o.status!=='Cancelled'&&o.date>=f&&o.date<=t).sort((x,y)=>x.date.localeCompare(y.date));
+ const th=`<h3>${{sales:'रोजची विक्री रिपोर्ट',adv:'अॅडव्हान्स रिपोर्ट',pend:'बाकी पैशांचा रिपोर्ट'}[rt]}: ${fd(f==='0000-01-01'?'2000-01-01':f)} ते ${t==='9999-12-31'?'आजपर्यंत':fd(t)}</h3>`;let h;
+ if(rt==='sales'){const g={};a.forEach(o=>{(g[o.date]=g[o.date]||[]).push(o)});
+  h=`<table><tr><th>तारीख</th><th class="n">ऑर्डर</th><th class="n">विक्री</th><th class="n">अॅडव्हान्स</th><th class="n">बाकी</th></tr>${Object.keys(g).map(d=>`<tr><td>${fd(d)}</td><td class="n">${g[d].length}</td><td class="n">${R(sum(g[d],o=>o.total))}</td><td class="n">${R(sum(g[d],paid))}</td><td class="n">${R(sum(g[d],bal))}</td></tr>`).join('')||'<tr><td colspan="5">ऑर्डर नाहीत</td></tr>'}
+  <tr class="tot"><td>एकूण</td><td class="n">${a.length}</td><td class="n">${R(sum(a,o=>o.total))}</td><td class="n">${R(sum(a,paid))}</td><td class="n">${R(sum(a,bal))}</td></tr></table>`}
+ else{const x=rt==='adv'?a.filter(o=>paid(o)>0):a.filter(o=>bal(o)>0),k=rt==='adv'?paid:bal;
+  h=`<table><tr><th>बिल</th><th>तारीख</th><th>ग्राहक</th><th>स्थिती</th><th class="n">${rt==='adv'?'मिळाले':'बाकी'}</th></tr>${x.map(o=>`<tr><td>${esc(o.bill)}</td><td>${fd(o.date)}</td><td>${esc(o.name||'')} ${mob(o)}</td><td>${T[pstat(o)]}</td><td class="n">${R(k(o))}</td></tr>`).join('')||'<tr><td colspan="5">काही नाही</td></tr>'}
+  <tr class="tot"><td colspan="4">एकूण</td><td class="n">${R(sum(x,k))}</td></tr></table>`}
+ $('#rb').innerHTML='<div class="card">'+th+h+'</div>'}
+
+/* ---------- backup / restore / settings ---------- */
+function backup(){
+ $('#main').innerHTML=`<h2>बॅकअप व सेटिंग</h2>
+ <div class="warn"><b>माहिती फक्त याच फोन/कॉम्प्युटरवर आहे.</b> सर्व माहिती याच ब्राउझरमध्ये सेव्ह होते, इंटरनेट/क्लाउडवर नाही. ब्राउझरचा डेटा क्लिअर केला, प्रायव्हेट मोड वापरला किंवा फोन खराब झाला/हरवला तर माहिती कायमची जाऊ शकते. रोज बॅकअप फाईल डाउनलोड करा व दुसरीकडे जपून ठेवा.</div>
+ <div class="card"><h3>बॅकअप घ्या</h3><p>${orders.length} ऑर्डर · ${menu.length} पदार्थ</p><button class="btn" onclick="exportJSON()">बॅकअप फाईल डाउनलोड करा</button></div>
+ <div class="card"><h3>बॅकअप परत आणा</h3><p>यामुळे <b>आत्ताची सर्व माहिती पुसली जाऊन</b> बॅकअपमधील माहिती येईल.</p><input type="file" id="rf2" accept=".json,application/json"><br><br><button class="btn red" onclick="restore()">फाईलमधून परत आणा</button></div>
+ <div class="card"><h3>UPI सेटिंग</h3><label>हॉटेलचा UPI आयडी (उदा. name@bank)</label><input id="up" value="${esc(cfg.upi)}"><br><br><button class="btn" onclick="saveUPI()">UPI आयडी सेव्ह करा</button></div>`}
+async function saveUPI(){const v=$('#up').value.trim();if(v&&!/^[\w.\-]+@[\w.\-]+$/.test(v))return toast('बरोबर UPI आयडी टाका (उदा. name@bank)');await put('meta',{k:'upi',v});await load();toast('UPI आयडी सेव्ह झाला')}
+async function exportJSON(){
+ const d={app:'vanashree',version:1,exported:new Date().toISOString(),orders:await all('orders'),menu:await all('menu'),meta:await all('meta')};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
+ a.download='vanashree-backup-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ await put('meta',{k:'lastBackup',v:Date.now()});toast('बॅकअप डाउनलोड झाला')}
+async function restore(){
+ const f=$('#rf2').files[0];if(!f)return toast('आधी बॅकअप फाईल निवडा');
+ let d;try{d=JSON.parse(await f.text());if(d.app!=='vanashree'||!Array.isArray(d.orders)||!Array.isArray(d.menu))throw 0}catch(e){return toast('ही बरोबर बॅकअप फाईल नाही')}
+ if(!confirm(`आत्ताची सर्व माहिती पुसून या बॅकअपमधील (${d.orders.length} ऑर्डर) माहिती घ्यायची का? हे परत मिळणार नाही.`))return;
+ await new Promise((res,rej)=>{const t=db.transaction(['orders','menu','meta'],'readwrite');
+  [['orders',d.orders],['menu',d.menu],['meta',d.meta||[]]].forEach(([s,rows])=>{const o=t.objectStore(s);o.clear();rows.forEach(x=>o.put(x))});
+  t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+ await load();toast('बॅकअप परत आला');go('dash')}
+
+/* ---------- start ---------- */
+(async()=>{
+ try{await openDB();await load();
+  if(!menu.length){for(const[n,p]of[['Gavran Chicken Thali',250],['Mutton Thali',300],['Andagiri Thali',160],['Shakahari Thali',220]])await put('menu',{name:n,price:p,active:true});await load()}
+  go('dash')}
+ catch(e){$('#main').innerHTML='<div class="warn">या ब्राउझरमध्ये माहिती सेव्ह होत नाही (प्रायव्हेट मोड बंद करा). साधी ब्राउझर विंडो वापरा.  '+esc(e&&e.message)+'</div>'}
+})();
+
+</script>
+</body></html>
