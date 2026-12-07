@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="description" content="हॉटेल वनश्री ऑर्डर आणि बिल व्यवस्थापन">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>हॉटेल वनश्री – ऑर्डर व्यवस्थापन</title>
+<style>
+:root{--g:#0b3d2e;--g2:#14543f;--r:#b3261e;--gold:#c9a54a;--bg:#f6f4ee;--ink:#1d2a24}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Noto Sans Devanagari','Mangal',sans-serif;font-size:18px;background:var(--bg);color:var(--ink);line-height:1.45}
+button,input,select,textarea{font:inherit}
+header{background:var(--g);color:#fff;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}
+.brand{padding:10px 14px 4px;font-size:1.4rem;font-weight:700;letter-spacing:.5px}
+.brand small{display:block;font-size:.75rem;font-weight:400;color:var(--gold)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px 10px 8px}
+nav button{background:transparent;color:#fff;border:1px solid transparent;padding:10px 14px;font-size:1rem;border-radius:6px;white-space:nowrap;cursor:pointer}
+nav button.on{background:#fff;color:var(--g);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:14px}
+footer{max-width:1000px;margin:0 auto;padding:10px 14px 30px;font-size:.78rem;color:#6b6b60}
+h2{margin:.2rem 0 .8rem;color:var(--g)} h3{margin:.8rem 0 .4rem;color:var(--g)}
+.card{background:#fff;border:1px solid #e3dfd2;border-radius:8px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-left:4px solid var(--g);border-radius:6px;padding:10px 12px}
+.stat.r{border-color:var(--r)} .stat.y{border-color:var(--gold)}
+.stat b{display:block;font-size:1.5rem;color:var(--g)} .stat small{color:#5b655f}
+button{cursor:pointer}
+.btn,.acts button,.modalbar button{background:var(--g);color:#fff;border:0;padding:11px 16px;border-radius:8px;font-size:1rem}
+.btn.red,.acts .red{background:var(--r)} .btn.gold{background:var(--gold);color:#222}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.quick{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}.quick .btn{width:100%;min-height:58px;font-size:1.15rem;font-weight:700}.quick .btn:nth-child(2){background:var(--g2)}.quick .btn:nth-child(3){background:#8a6417;color:#fff}
+#moreNav{display:contents}#moreNav[hidden]{display:none!important}
+@media(min-width:650px){.quick{grid-template-columns:repeat(3,1fr)}}
+label{display:block;font-size:1rem;margin:8px 0 3px;color:#43504a}
+input,select,textarea{width:100%;padding:9px;border:1px solid #c9c5b6;border-radius:6px;background:#fff}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.dish{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #ddd}
+.dish span{flex:1}.dish input{width:80px;text-align:center}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}.acts button{padding:10px 13px;font-size:.95rem}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.75rem;color:#fff;background:#777}
+.b.g{background:#1f7a4d}.b.y{background:#b8891d}.b.r{background:var(--r)}
+.sPending{background:#b8891d}.sConfirmed{background:#2a6fb0}.sCompleted{background:#1f7a4d}.sCancelled{background:var(--r)}
+.warn{background:#fdecea;border:1px solid var(--r);color:#7a1510;padding:10px;border-radius:6px;margin-bottom:10px}
+.note{background:#fbf5e3;border:1px solid var(--gold);padding:10px;border-radius:6px;margin-bottom:10px;font-size:.9rem}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #e6e2d4;font-size:.9rem}
+th{background:#eef3ef;color:var(--g)} td.n,th.n{text-align:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{padding:6px 12px;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:20px}.tabs button.on{background:var(--g);color:#fff}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;overflow:auto;padding:10px}
+#modal.on{display:block}.mbox{background:#fff;max-width:760px;margin:0 auto;border-radius:8px;padding:14px}
+.modalbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.bill{border:2px solid var(--g);padding:16px;font-family:system-ui,'Noto Sans Devanagari','Mangal',sans-serif;color:#000;background:#fff}
+.bill .bh{text-align:center;border-bottom:2px solid var(--gold);padding-bottom:8px;margin-bottom:8px}
+.bill h1{margin:0;font-size:1.7rem;color:var(--g);letter-spacing:1px}.bill .sub{font-size:.85rem;color:#444}
+.bill .c{color:var(--r);font-weight:700;margin-top:4px}
+.bill table{width:100%;border-collapse:collapse}.bill .meta td{border:0;padding:2px 4px;font-size:.92rem;vertical-align:top}
+.bill .it th{background:#eef3ef;border-bottom:2px solid var(--g);font-size:.9rem}.bill .it td{border-bottom:1px solid #ddd;font-size:.95rem;word-break:break-word}
+.bill .tl{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.bill .grand{border-top:2px solid #000;font-weight:700;font-size:1.1em;margin-top:4px;padding-top:5px}
+.bill .sum{margin:8px 0 0 auto;width:62%}.bill .ps{margin:8px 0;padding:6px;border:1px solid #999;text-align:center;font-weight:700}
+.bill .thx{text-align:center;font-size:.9rem;margin:10px 0 0;border-top:2px solid var(--gold);padding-top:8px}
+.bill.t58{width:232px;margin:0 auto;padding:6px;border:1px dashed #888;font-size:12px;line-height:1.35}
+.bill.t58 h1{font-size:1.35em;letter-spacing:0}.bill.t58 .ti{border-bottom:1px dotted #777;padding:3px 0;word-break:break-word}
+.bill.t58 .tr{display:flex;justify-content:space-between;gap:6px}.bill.t58 .sum{width:100%}.bill.t58 .thx{font-size:.95em}
+.home{display:grid;gap:12px;margin:6px 0 16px}
+.hb{display:flex;align-items:center;gap:14px;width:100%;min-height:86px;padding:14px 18px;border:0;border-radius:14px;background:var(--g);color:#fff;font-size:1.5rem;font-weight:700;text-align:left}
+.hb i{font-style:normal;font-size:2rem}.hb.b2{background:var(--g2)}.hb.b3{background:#8a6417}
+.more{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.more button{min-height:62px;padding:10px;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:10px;font-size:1.05rem;font-weight:600}
+.modalbar .big{flex:1 1 100%;min-height:52px;font-size:1.1rem}.modalbar .ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+#upd{margin:8px 14px}
+@page{size:A4;margin:12mm}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%}
+#toast.on{opacity:1}
+@media print{
+ header,footer,.no-print,.modalbar,#toast,#upd{display:none!important}
+ body{background:#fff}body.mo #app{display:none}
+ #modal{position:static;background:none;padding:0;display:block;overflow:visible}.mbox{padding:0;max-width:none}
+ .bill{border:2px solid #000;break-inside:avoid}
+ .bill.t58{width:auto;margin:0;padding:0;border:0;font-size:10.5pt}
+ .card{break-inside:avoid}
+}
+
+</style></head>
+<body>
+<div id="app">
+<header><div class="brand">हॉटेल वनश्री<small>ऑर्डर बुकिंग व बिल</small></div>
+<nav id="mainNav"><button id="homeBtn" onclick="go('dash')" hidden>← मुख्य पान</button></nav></header>
+<div id="upd" class="note" hidden>नवीन आवृत्ती उपलब्ध आहे. तुमची माहिती तशीच राहील. <button class="btn" id="updBtn">अपडेट करा</button></div>
+<main id="main"></main>
+<footer>माहिती फक्त याच फोन/कॉम्प्युटरच्या ब्राउझरमध्ये सेव्ह होते. ब्राउझरचा डेटा क्लिअर केला किंवा फोन हरवला/खराब झाला तर माहिती जाऊ शकते. रोज बॅकअप घ्या.</footer>
+</div>
+<div id="modal"></div><div id="toast"></div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const R=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
+const num=x=>{x=Number(x);return isFinite(x)?x:0};
+const vd=i=>{const d=new Date(i);return i&&!isNaN(d)?d:null};
+const fd=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:'-'};
+const fdt=i=>{const d=vd(i);return d?d.toLocaleString('en-IN'):'-'};
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const ADV=200,CUTOFF=16;const T={Pending:'प्रलंबित',Confirmed:'पक्की',Completed:'पूर्ण',Cancelled:'रद्द','Advance Pending':'अॅडव्हान्स बाकी','Advance Received':'अॅडव्हान्स मिळाला','Fully Paid':'पूर्ण पैसे मिळाले',Cash:'रोख','Cash/Manual':'रोख',UPI:'UPI',Card:'कार्ड',Other:'इतर'},K={name:'नाव',mobile:'मोबाईल',mobile2:'दुसरा मोबाईल',date:'तारीख',people:'माणसे',notes:'सूचना',status:'स्थिती'};
+const paid=o=>sum(o.payments||[],p=>num(p.amt));
+const bal=o=>Math.max(0,o.total-paid(o));
+const pstat=o=>o.total>0&&paid(o)>=o.total?'Fully Paid':paid(o)>0?'Advance Received':'Advance Pending';
+const STAT=['Pending','Confirmed','Completed','Cancelled'];
+/* old/incomplete records -> safe in-memory defaults (nothing is written back until the user saves) */
+function norm(o){o=o&&typeof o==='object'?o:{};
+ const A=x=>Array.isArray(x)?x.filter(i=>i&&typeof i==='object'):[];
+ o.items=A(o.items).map(i=>({name:String(i.name==null?'':i.name),price:num(i.price),qty:Math.max(0,Math.floor(num(i.qty)))}));
+ o.payments=A(o.payments).map(p=>Object.assign({},p,{amt:num(p.amt),mode:p.mode||'Other',ref:p.ref==null?'':String(p.ref)}));
+ o.history=A(o.history).map(h=>({at:h.at,action:String(h.action==null?'':h.action),detail:String(h.detail==null?'':h.detail)}));
+ o.id=String(o.id==null?'':o.id);o.bill=String(o.bill||o.id);
+ ['name','mobile','mobile2','notes'].forEach(k=>o[k]=o[k]==null?'':String(o[k]));
+ const createdDate=vd(o.created)||vd(o.callTime);
+ o.created=createdDate?createdDate.toISOString():'1970-01-01T00:00:00.000Z';
+ const callDate=vd(o.callTime);
+ o.callTime=callDate?callDate.toISOString():o.created;
+ o.date=(/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')&&dstr(new Date(o.date+'T12:00:00'))===o.date)?o.date:(o.created.startsWith('1970')?'':dstr(new Date(o.created)));
+ o.people=Math.max(0,Math.floor(num(o.people)));
+ if(!STAT.includes(o.status))o.status='Pending';
+ o.total=(o.total!=null&&o.total!==''&&isFinite(Number(o.total)))?Number(o.total):sum(o.items,i=>i.price*i.qty);
+ o.upiPending=!!o.upiPending;return o}
+const closed=()=>!override&&new Date().getHours()>=CUTOFF;
+let menu=[],orders=[],cfg={upi:'',hotel:{}},override=false,cur='dash',ordP='today',billFmt='a4',editId='';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),m.length>60?7000:3000)}
+
+/* ---------- IndexedDB ---------- */
+let db;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('vanashreeDB',1);
+ r.onupgradeneeded=e=>{const d=e.target.result;d.createObjectStore('orders',{keyPath:'id'});d.createObjectStore('menu',{keyPath:'id',autoIncrement:true});d.createObjectStore('meta',{keyPath:'k'})};
+ r.onsuccess=()=>{db=r.result;db.onversionchange=()=>db.close();res()};r.onerror=()=>rej(r.error)});
+const tx=(s,m,f)=>new Promise((res,rej)=>{const t=db.transaction(s,m);const o=f(t.objectStore(s));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const all=s=>tx(s,'readonly',o=>o.getAll());
+const get=(s,k)=>tx(s,'readonly',o=>o.get(k));
+const put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
+const del=(s,k)=>tx(s,'readwrite',o=>o.delete(k));
+async function load(){
+ menu=(await all('menu')).filter(m=>m&&typeof m==='object').map(m=>Object.assign({},m,{name:String(m.name==null?'':m.name),price:num(m.price)})).sort((a,b)=>num(a.id)-num(b.id));
+ orders=(await all('orders')).filter(o=>o&&typeof o==='object').map(norm).sort((a,b)=>b.created.localeCompare(a.created));
+ const u=await get('meta','upi');cfg.upi=u&&typeof u.v==='string'?u.v:'';
+ const h=await get('meta','hotel');cfg.hotel=h&&h.v&&typeof h.v==='object'?h.v:{};
+ const f=await get('meta','billFmt');billFmt=f&&f.v==='t58'?'t58':'a4';
+}
+async function nextBill(){
+ const d=todayStr().replace(/-/g,'');let m=(await get('meta','seq'+d))||{k:'seq'+d,n:0},b;
+ do{m.n++;b='VAN-'+d+'-'+pad(m.n).padStart(4,'0')}while(orders.some(o=>o.bill===b));
+ await put('meta',m);return b;
+}
+
+/* ---------- navigation / modal ---------- */
+const V={dash:()=>dash(),today:()=>todayV(),neworder:a=>form(a),orders:()=>ordersV(),search:()=>searchV(),menuV:()=>menuV(),reports:()=>reports(),backup:()=>backup()};
+function go(v,a){closeM();cur=v;$('#homeBtn').hidden=(v==='dash');V[v](a);window.scrollTo(0,0)}
+function modal(h){$('#modal').innerHTML='<div class="mbox">'+h+'</div>';$('#modal').classList.add('on');document.body.classList.add('mo')}
+function closeM(){$('#modal').classList.remove('on');$('#modal').innerHTML='';document.body.classList.remove('mo')}
+function doOverride(){if(confirm('मालकाची परवानगी: ४ वाजल्यानंतरही नवीन ऑर्डर घ्यायची का?')){override=true;toast('आता नवीन ऑर्डर घेता येतील');go(cur)}}
+const closedBox=()=>closed()?`<div class="warn"><b>आजची ऑर्डर बुकिंग बंद आहे.</b> ऑर्डर फक्त दुपारी ४:०० वाजेपर्यंत घेतल्या जातात. <button class="btn red" onclick="doOverride()">तरीही ऑर्डर घ्या (मालक)</button></div>`:'';
+
+/* ---------- shared list rendering ---------- */
+const mob=o=>esc(o.mobile)+(o.mobile2?' / '+esc(o.mobile2):'');
+const badge=o=>{const s=pstat(o);return `<span class="b ${s==='Fully Paid'?'g':s==='Advance Received'?'y':'r'}">${T[s]}</span>`};
+const row=o=>`<div class="card row"><div><b>${esc(o.bill)}</b> · ${esc(o.name||'नाव नाही')} · ${mob(o)}<br><small>${fd(o.date)} · ${o.people} माणसे · ${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}</small><br><span class="b s${o.status}">${T[o.status]}</span> ${badge(o)} <b>${R(o.total)}</b> <small>बाकी ${R(bal(o))}</small></div>
+<div class="acts"><button onclick="showBill('${o.id}')">बिल</button><button onclick="detail('${o.id}')">माहिती</button><button onclick="go('neworder','${o.id}')">बदल करा</button><button class="red" onclick="delOrder('${o.id}')">काढून टाका</button></div></div>`;
+const list=a=>a.length?a.map(row).join(''):'<div class="card">एकही बिल सापडले नाही.</div>';
+function range(p){const n=new Date(),t=dstr(n);
+ if(p==='today')return[t,t];
+ if(p==='week'){const d=new Date(n);d.setDate(n.getDate()-((n.getDay()+6)%7));const e=new Date(d);e.setDate(d.getDate()+6);return[dstr(d),dstr(e)]}
+ if(p==='month')return[n.getFullYear()+'-'+pad(n.getMonth()+1)+'-01',dstr(new Date(n.getFullYear(),n.getMonth()+1,0))];
+ return['0000-01-01','9999-12-31']}
+
+/* ---------- dashboard ---------- */
+function dash(){
+ const t=todayStr(),td=orders.filter(o=>o.status!=='Cancelled'&&o.date===t),up=td.filter(o=>o.status==='Pending'||o.status==='Confirmed');
+ $('#main').innerHTML=`${closedBox()}
+ <div class="home"><button class="hb" onclick="go('neworder')"><i>➕</i>नवीन ऑर्डर</button><button class="hb b2" onclick="ordP='all';go('orders')"><i>🧾</i>जुनी बिले</button><button class="hb b3" onclick="go('today')"><i>📊</i>आजचा हिशोब</button></div>
+ <div id="bk"></div>
+ <h3>इतर पर्याय</h3><div class="more"><button onclick="go('search')">🔍 बिल शोधा</button><button onclick="go('menuV')">🍽️ मेनू बदला</button><button onclick="go('reports')">📈 सविस्तर रिपोर्ट</button><button onclick="go('backup')">💾 बॅकअप / सेटिंग</button></div>
+ <h3>आजच्या पुढील ऑर्डर (${up.length})</h3>${list(up)}`;
+ get('meta','lastBackup').then(m=>{const old=!m||(Date.now()-num(m.v))>7*864e5;if(old&&orders.length&&cur==='dash')$('#bk').innerHTML=`<div class="note">${m?'७ दिवसांपासून बॅकअप घेतलेला नाही.':'अजून बॅकअप घेतलेला नाही.'} <a href="#" onclick="go('backup');return false">आत्ता बॅकअप घ्या</a>.</div>`}).catch(()=>{});
+}
+function todayV(){
+ const t=todayStr(),A=orders.filter(o=>o.date===t),L=A.filter(o=>o.status!=='Cancelled'),C=A.length-L.length;
+ const pd=L.filter(o=>pstat(o)==='Fully Paid'),pn=L.filter(o=>pstat(o)!=='Fully Paid');
+ const rc=sum(orders.filter(o=>o.status!=='Cancelled'),o=>sum(o.payments,p=>{const d=vd(p.at);return d&&dstr(d)===t?num(p.amt):0}));
+ $('#main').innerHTML=`<h2>आजचा हिशोब – ${fd(t)}</h2>
+ <div class="note">हा हिशोब आजच्या तारखेच्या ऑर्डरचा आहे. जुन्या तारखांच्या ऑर्डर यात धरलेल्या नाहीत. रद्द ऑर्डर रकमेत धरलेल्या नाहीत.</div>
+ <div class="grid">
+ <div class="stat"><b>${L.length}</b><small>आजच्या एकूण ऑर्डर</small></div>
+ <div class="stat y"><b>${R(sum(L,o=>o.total))}</b><small>एकूण बिल रक्कम</small></div>
+ <div class="stat"><b>${R(sum(L,paid))}</b><small>मिळालेला अॅडव्हान्स / पैसे</small></div>
+ <div class="stat r"><b>${R(sum(L,bal))}</b><small>बाकी रक्कम</small></div>
+ <div class="stat"><b>${pd.length}</b><small>पूर्ण पैसे मिळालेल्या ऑर्डर</small></div>
+ <div class="stat r"><b>${pn.length}</b><small>पैसे बाकी असलेल्या ऑर्डर</small></div>
+ <div class="stat"><b>${C}</b><small>रद्द ऑर्डर</small></div>
+ <div class="stat y"><b>${R(rc)}</b><small>आज नोंदवलेले पैसे (कोणत्याही तारखेच्या बिलाचे)</small></div></div>
+ <div class="no-print" style="margin-bottom:10px"><button class="btn" onclick="window.print()">हिशोब प्रिंट करा</button></div>
+ <h3>आजच्या ऑर्डर</h3>${list(L)}`}
+
+/* ---------- new / edit order ---------- */
+function form(id){
+ const o=id?orders.find(x=>x.id===id):null,isC=!o&&closed();editId=o?o.id:'';
+ if(id&&!o)return toast('बिल सापडले नाही');
+ const rows=menu.filter(m=>m.active||(o&&o.items.some(i=>i.name===m.name))).map(m=>({name:m.name,price:((o&&o.items.find(i=>i.name===m.name))||m).price}));
+ if(o)o.items.forEach(i=>{if(!menu.some(m=>m.name===i.name))rows.push({name:i.name,price:i.price})});
+ const q=n=>o?(o.items.find(i=>i.name===n)||{qty:''}).qty:'';
+ $('#main').innerHTML=`${closedBox()}<h2>${o?'ऑर्डर बदला '+esc(o.bill):'नवीन ऑर्डर'}</h2>
+ <div class="card"><div class="f2">
+ <div><label>ग्राहकाचे नाव (नसले तरी चालेल)</label><input id="fn" value="${esc(o?o.name:'')}"></div>
+ <div><label>मोबाईल नंबर (आवश्यक)</label><input id="fm" inputmode="numeric" maxlength="15" value="${esc(o?o.mobile:'')}"></div>
+ <div><label>दुसरा मोबाईल नंबर (असल्यास)</label><input id="fm2" inputmode="numeric" maxlength="15" value="${esc(o?o.mobile2||'':'')}"></div>
+ <div><label>ऑर्डरची तारीख</label><input type="date" id="fd" ${o?'':'min="'+todayStr()+'"'} value="${o?o.date:todayStr()}"></div>
+ <div><label>एकूण किती जण</label><input type="number" id="fp" min="1" value="${o?o.people:''}"></div>
+ <div><label>फोन आलेली वेळ</label><input id="fc" disabled value="${o?fdt(o.callTime):'सेव्ह केल्यावर आपोआप नोंद होईल'}"></div>
+ <div><label>ऑर्डरची स्थिती</label><select id="fs">${['Pending','Confirmed','Completed','Cancelled'].map(s=>`<option value="${s}" ${o&&o.status===s?'selected':''}>${T[s]}</option>`).join('')}</select></div></div>
+ <h3>ऑर्डरमधील पदार्थ</h3>${rows.length?rows.map(r=>`<div class="dish"><span>${esc(r.name)} – ${R(r.price)}</span><input type="number" min="0" class="q" data-n="${esc(r.name)}" data-p="${r.price}" value="${q(r.name)}" placeholder="संख्या" oninput="calc()"></div>`).join(''):'<div class="note">एकही पदार्थ चालू नाही. मेनूमध्ये पदार्थ जोडा किंवा चालू करा.</div>'}
+ <label>विशेष सूचना</label><textarea id="fi" rows="2">${esc(o?o.notes:'')}</textarea></div>
+ ${o?'':`<div class="card"><h3>अॅडव्हान्स (आगाऊ) रक्कम (${R(ADV)})</h3>
+ <label><input type="radio" name="adv" value="none" checked onchange="calc()" style="width:auto"> अजून अॅडव्हान्स मिळाला नाही</label>
+ <label><input type="radio" name="adv" value="manual" onchange="calc()" style="width:auto"> ${R(ADV)} अॅडव्हान्स मिळाला (रोख)</label>
+ <label><input type="radio" name="adv" value="upi" onchange="calc()" style="width:auto"> UPI ने अॅडव्हान्स (तपासल्यानंतरच "मिळाला" होईल)</label>
+ <div id="upibox"></div></div>`}
+ <div class="card" id="sum"></div>
+ <button class="btn" id="sv" onclick="saveOrder('${o?o.id:''}')" ${isC?'disabled':''}>${o?'ऑर्डर अपडेट करा':'ऑर्डर सेव्ह करा व बिल काढा'}</button>
+ <button class="btn ghost" onclick="go('dash')">रद्द करा</button>`;
+ calc();
+}
+function lines(){return[...document.querySelectorAll('.q')].map(i=>({name:i.dataset.n,price:+i.dataset.p,qty:parseInt(i.value)||0})).filter(i=>i.qty>0)}
+function calc(){
+ const L=lines(),t=sum(L,i=>i.price*i.qty);
+ const ex=editId?orders.find(x=>x.id===editId):null,a=document.querySelector('input[name=adv]:checked'),av=a?a.value:null;
+ const adv=ex?paid(ex):av==='manual'?Math.min(ADV,t):0;
+ if(av!==null){const u=$('#upibox');u.innerHTML=av==='upi'?(cfg.upi?`<div class="note"><b>${R(ADV)}</b> हे UPI आयडी <b>${esc(cfg.upi)}</b> वर पाठवा ${/Android|iPhone/i.test(navigator.userAgent)?`<a href="upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=Hotel%20Vanashree&am=${ADV}&cu=INR">(UPI अॅप उघडा)</a>`:''}<br>कर्मचाऱ्याने तपासेपर्यंत स्थिती <b>अॅडव्हान्स बाकी</b> राहील.</div>`:'<div class="warn">UPI आयडी टाकलेला नाही. बॅकअप पेजवर टाका. तोपर्यंत स्थिती अॅडव्हान्स बाकी राहील.</div>'):''}
+ $('#sum').innerHTML=`<table><tr><th>पदार्थ</th><th class="n">संख्या</th><th class="n">दर</th><th class="n">रक्कम</th></tr>${L.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${R(i.price)}</td><td class="n">${R(i.price*i.qty)}</td></tr>`).join('')||'<tr><td colspan="4">काहीही निवडलेले नाही</td></tr>'}
+ <tr><td colspan="3">एकूण बिल</td><td class="n"><b>${R(t)}</b></td></tr><tr><td colspan="3">अॅडव्हान्स दिला</td><td class="n">${R(adv)}</td></tr><tr><td colspan="3">बाकी रक्कम</td><td class="n"><b>${R(Math.max(0,t-adv))}</b></td></tr></table>`;
+}
+let saving=false;
+async function saveOrder(id){if(saving)return;saving=true;const b=$('#sv');if(b)b.disabled=true;
+ try{await saveOrder0(id)}catch(e){console.error(e);toast('सेव्ह करता आले नाही: '+(e&&e.message||e))}finally{saving=false;if(b&&b.isConnected)b.disabled=false}}
+function normMob(v){let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d}
+const okMob=d=>/^[6-9]\d{9}$/.test(d);
+async function saveOrder0(id){
+ const o=id?orders.find(x=>x.id===id):null,L=lines(),t=sum(L,i=>i.price*i.qty);
+ const m=normMob($('#fm').value),m2=normMob($('#fm2').value),p=parseInt($('#fp').value),d=$('#fd').value,st=$('#fs').value;
+ if(!okMob(m)&&!(o&&m===o.mobile&&/^\d{10}$/.test(m)))return toast('बरोबर १० अंकी मोबाईल नंबर टाका (६, ७, ८ किंवा ९ ने सुरू होणारा)');
+ if(m2&&!okMob(m2)&&!(o&&m2===o.mobile2&&/^\d{10}$/.test(m2)))return toast('दुसरा मोबाईल नंबर बरोबर १० अंकी टाका');
+ if(!d)return toast('ऑर्डरची तारीख निवडा');
+ if(!o&&d<todayStr())return toast('मागची तारीख घेता येणार नाही');
+ if(!(p>=1))return toast('एकूण किती जण ते टाका');
+ if(!L.length)return toast('किमान एक पदार्थ व संख्या टाका');
+ if(!o&&closed())return toast("आजची ऑर्डर बुकिंग बंद आहे.");
+ if(o&&st==='Cancelled'&&o.status!=='Cancelled'&&!confirm('ही ऑर्डर रद्द करायची का?'))return;
+ const now=new Date().toISOString(),sig=x=>x.items.map(i=>i.qty+'x'+i.name+'@'+i.price).join(', ');
+ let n;
+ if(o){n=JSON.parse(JSON.stringify(o));Object.assign(n,{name:$('#fn').value.trim(),mobile:m,mobile2:m2,date:d,people:p,items:L,notes:$('#fi').value.trim(),status:st,total:t});
+  const ch=[];if(o.total!==t||sig(o)!==sig(n))ch.push(`पदार्थ: [${sig(o)}] → [${sig(n)}]; एकूण ${R(o.total)} → ${R(t)}`);
+  ['name','mobile','mobile2','date','people','notes','status'].forEach(k=>{if((o[k]||'')!==(n[k]||''))ch.push(`${K[k]}:  "${o[k]==null?'':o[k]}" → "${n[k]}"`)});
+  n.history.push({at:now,action:'बदल केला',detail:ch.join('; ')||'काही बदल नाही'});
+ }else{
+  const av=(document.querySelector('input[name=adv]:checked')||{}).value;
+  n={id:'o'+Date.now()+Math.random().toString(36).slice(2,6),bill:await nextBill(),name:$('#fn').value.trim(),mobile:m,mobile2:m2,date:d,people:p,items:L,notes:$('#fi').value.trim(),callTime:now,created:now,status:st,total:t,payments:[],upiPending:av==='upi',history:[{at:now,action:'तयार केली',detail:'एकूण '+R(t)}]};
+  if(av==='manual'){const a=Math.min(ADV,t);n.payments.push({at:now,amt:a,mode:'Cash/Manual',ref:''});n.history.push({at:now,action:'पैसे',detail:R(a)+' अॅडव्हान्स मिळाला (रोख)'})}
+ }
+ await put('orders',n);await load();toast(o?'ऑर्डर अपडेट झाली':'ऑर्डर सेव्ह झाली. बिल क्रमांक '+n.bill);showBill(n.id);
+}
+async function delOrder(id){
+ const o=orders.find(x=>x.id===id);if(!o)return toast('बिल सापडले नाही');
+ if(!confirm(`बिल ${o.bill} कायमचे काढून टाकायचे का? हे परत मिळणार नाही.\n(सूचना: रेकॉर्ड ठेवायचा असेल तर "रद्द" स्थिती निवडा.)`))return;
+ await del('orders',id);await load();closeM();toast('ऑर्डर काढून टाकली');go(cur)}
+
+/* ---------- bill ---------- */
+const tl=(l,v,c)=>`<div class="tl ${c||''}"><span>${l}</span><span>${v}</span></div>`;
+function billHTML(o,fmt){fmt=fmt||billFmt;const h=cfg.hotel||{},t=fmt==='t58';
+ const head=`<div class="bh"><h1>हॉटेल वनश्री</h1>${h.addr?`<div class="sub">${esc(h.addr)}</div>`:''}${h.phone?`<div class="sub">फोन: ${esc(h.phone)}</div>`:''}<div class="c">ऑर्डर बुकिंग पावती</div></div>`;
+ const meta=t?[['बिल क्र.',esc(o.bill)],['बिल वेळ',fdt(o.created)],['ऑर्डर तारीख',fd(o.date)],['ग्राहक',esc(o.name||'-')],['मोबाईल',mob(o)],['माणसे',o.people]].map(([a,b])=>tl(a,b)).join('')
+ :`<table class="meta"><tr><td><b>बिल क्र.:</b> ${esc(o.bill)}</td><td><b>बिल तारीख व वेळ:</b> ${fdt(o.created)}</td></tr><tr><td><b>ग्राहक:</b> ${esc(o.name||'-')}</td><td><b>मोबाईल:</b> ${mob(o)}</td></tr><tr><td><b>ऑर्डर तारीख:</b> ${fd(o.date)}</td><td><b>माणसे:</b> ${o.people}</td></tr></table>`;
+ const items=t?o.items.map(i=>`<div class="ti"><div>${esc(i.name)}</div><div class="tr"><span>${i.qty} × ${R(i.price)}</span><b>${R(i.price*i.qty)}</b></div></div>`).join('')
+ :`<table class="it"><tr><th>पदार्थ</th><th class="n">संख्या</th><th class="n">दर</th><th class="n">रक्कम</th></tr>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${R(i.price)}</td><td class="n">${R(i.price*i.qty)}</td></tr>`).join('')}</table>`;
+ return `<div class="bill ${t?'t58':'a4'}">${head}${meta}<hr style="border:0;border-top:1px solid #999;margin:6px 0">${items}
+ <div class="sum">${tl('एकूण रक्कम',R(o.total),'')}${tl('अॅडव्हान्स / मिळाले',R(paid(o)))}${tl('बाकी रक्कम','<b>'+R(bal(o))+'</b>','grand')}</div>
+ <div class="ps">पैशांची स्थिती: ${T[pstat(o)]} · ऑर्डर: ${T[o.status]}</div>${o.notes?`<div><b>सूचना:</b> ${esc(o.notes)}</div>`:''}
+ <div class="thx">हॉटेल वनश्रीला भेट दिल्याबद्दल धन्यवाद!</div></div>`}
+function showBill(id){const o=orders.find(x=>x.id===id);if(!o)return toast('बिल सापडले नाही');wa=null;
+ modal(`<div class="modalbar"><button class="big" onclick="waPanel('${esc(id)}')">WhatsApp वर बिल पाठवा</button><button class="big" onclick="downloadBillPDF('${esc(id)}')">PDF डाउनलोड करा</button><button class="big" onclick="printBill()">बिल प्रिंट करा</button></div>
+ <div class="modalbar"><button class="ghost" onclick="detail('${esc(id)}')">माहिती / पैसे मिळाले</button><button class="ghost" onclick="go('neworder','${esc(id)}')">बदल करा</button><button class="ghost" onclick="closeM()">बंद करा</button></div>
+ <div class="card no-print"><label>बिलाचा प्रकार (प्रिंट व PDF साठी)</label><select id="bf" onchange="setFmt(this.value,'${esc(id)}')"><option value="a4" ${billFmt==='a4'?'selected':''}>A4 बिल (मोठे कागद)</option><option value="t58" ${billFmt==='t58'?'selected':''}>58mm थर्मल (रोल) बिल</option></select>
+ <small>प्रिंटरवर मराठी अक्षरे नीट आली नाहीत तर "PDF डाउनलोड करा" वापरा आणि ती PDF प्रिंटरच्या अॅपमधून प्रिंट करा, किंवा A4 बिल निवडा. सर्व प्रिंटरवर चालेल याची खात्री नाही; प्रिंट डायलॉगमध्ये कागदाचा आकार व मार्जिन तपासा.</small></div>
+ <div id="wa"></div><div id="billWrap">${billHTML(o)}</div>`)}
+async function setFmt(v,id){billFmt=v==='t58'?'t58':'a4';try{await put('meta',{k:'billFmt',v:billFmt})}catch(e){}const o=orders.find(x=>x.id===id);if(o&&$('#billWrap'))$('#billWrap').innerHTML=billHTML(o);if(wa)waPanel(id)}
+function printBill(){let s=$('#pgcss');if(!s){s=document.createElement('style');s.id='pgcss';document.head.appendChild(s)}
+ let css='@page{size:A4;margin:12mm}';
+ if(billFmt==='t58'){/* CSS has no "auto" page height, so measure the bill at print width and set an exact roll length */
+  const m=document.createElement('div');m.style.cssText='position:fixed;left:-10000px;top:0;width:204px';m.innerHTML=$('#billWrap').innerHTML;m.firstElementChild.style.cssText='font-size:10.5pt;padding:0;border:0;width:auto;margin:0';document.body.appendChild(m);
+  const mm=Math.ceil(m.offsetHeight*25.4/96)+8;m.remove();css='@page{size:58mm '+Math.max(60,mm)+'mm;margin:2mm}'}
+ s.textContent=css;
+ const done=()=>{s.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
+async function ensurePDFLib(){
+ if(window.html2pdf)return;
+ const loadScript=(src,integrity='')=>new Promise((resolve,reject)=>{
+  const sc=document.createElement('script');sc.src=src;sc.async=true;
+  if(integrity){sc.integrity=integrity;sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer'}
+  sc.onload=()=>window.html2pdf?resolve():reject(new Error('Library loaded but html2pdf is unavailable'));
+  sc.onerror=()=>reject(new Error('Could not load '+src));
+  document.head.appendChild(sc);
+ });
+ try{await loadScript('./lib/html2pdf.bundle.min.js');return}catch(localError){console.warn('Local PDF library unavailable; trying CDN fallback.',localError)}
+ try{
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js','sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==');
+  return;
+ }catch(cdnError){
+  console.error('Both PDF library sources failed.',cdnError);
+  throw new Error('PDF लायब्ररी मिळाली नाही. इंटरनेट सुरू ठेवा किंवा GitHub मधील lib फोल्डरमध्ये html2pdf.bundle.min.js अपलोड करा.');
+ }
+}
+async function makeBillPDF(id,fmt){
+ const o=orders.find(x=>x.id===id);if(!o)throw new Error('बिल सापडले नाही');fmt=fmt||billFmt;await ensurePDFLib();
+ const t=fmt==='t58',W=t?204:700,wrap=document.createElement('div');
+ wrap.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;background:#fff`;wrap.innerHTML=billHTML(o,fmt);document.body.appendChild(wrap);const sy=window.scrollY||0;if(sy)window.scrollTo(0,0);/* html2canvas renders blank when the page is scrolled */
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const el=wrap.firstElementChild;if(t)el.style.cssText='width:204px;margin:0;padding:3px;border:0;font-size:12px';const mm=Math.ceil(el.offsetHeight*54/204)+8;
+  const jp=t?{unit:'mm',format:[58,Math.max(50,mm)],orientation:'portrait'}:{unit:'mm',format:'a4',orientation:'portrait'};
+  const blob=await html2pdf().set({margin:t?2:10,image:{type:'jpeg',quality:.98},html2canvas:{scale:t?3:2,useCORS:true,backgroundColor:'#fff',scrollX:0,scrollY:0},jsPDF:jp,pagebreak:{mode:['css','legacy']}}).from(el).outputPdf('blob');
+  if(!blob||!blob.size)throw new Error('PDF तयार झाली नाही.');return blob}
+ finally{wrap.remove();if(sy)window.scrollTo(0,sy)}}
+function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
+const pdfName=o=>o.bill.replace(/[^\w.-]+/g,'_')+(billFmt==='t58'?'-58mm':'')+'.pdf';
+let dlBusy=false;
+async function downloadBillPDF(id){if(dlBusy)return;dlBusy=true;try{toast('PDF तयार होत आहे…');const o=orders.find(x=>x.id===id),b=await makeBillPDF(id);saveBlob(b,pdfName(o));toast('PDF डाउनलोड झाला')}catch(e){console.error(e);toast('PDF तयार झाली नाही: '+(e&&e.message||e))}finally{dlBusy=false}}
+/* WhatsApp: PDF is prepared FIRST (so the share tap is instant and allowed by the browser), then the user taps share */
+let wa=null;
+const waS=h=>{const e=$('#waS');if(e)e.innerHTML=h};
+function waPanel(id){const o=orders.find(x=>x.id===id);if(!o)return;const n=[o.mobile,o.mobile2].map(normMob).filter(Boolean);
+ $('#wa').innerHTML=`<div class="card no-print"><h3>WhatsApp वर बिल पाठवा</h3><label>WhatsApp नंबर (१० अंकी, बदलता येतो)</label><input id="waN" inputmode="numeric" maxlength="15" value="${esc(n[0]||'')}" placeholder="उदा. 9876543210">${n[1]?`<br><br><button class="btn ghost" onclick="$('#waN').value='${esc(n[1])}'">दुसरा नंबर वापरा: ${esc(n[1])}</button>`:''}
+ <div id="waS" class="note" style="margin-top:10px"></div><div class="modalbar"><button class="big" id="waGo" disabled onclick="waGo()">WhatsApp / शेअर करा</button><button class="big ghost" onclick="waChat()">फक्त WhatsApp चॅट उघडा (PDF नंतर जोडा)</button></div></div>`;
+ waPrep(id)}
+async function waPrep(id){const o=orders.find(x=>x.id===id),st=wa={id,fmt:billFmt,file:null,bill:o.bill};const b=$('#waGo');if(b){b.disabled=true;b.textContent='PDF तयार होत आहे…';b.onclick=null}waS('PDF तयार होत आहे… थोडा वेळ थांबा.');
+ try{const blob=await makeBillPDF(id,st.fmt);if(wa!==st)return;st.file=new File([blob],pdfName(o),{type:'application/pdf'});
+  const can=!!(navigator.canShare&&navigator.canShare({files:[st.file]}));
+  waS(can?'✅ PDF तयार आहे. "WhatsApp / शेअर करा" दाबा, यादीतून <b>WhatsApp</b> निवडा, ग्राहकाचे चॅट निवडा आणि <b>Send</b> दाबा. PDF आपोआप पाठवली जात नाही.':'⚠ या फोन/ब्राउझरमध्ये PDF थेट शेअर होत नाही. "WhatsApp / शेअर करा" दाबल्यावर PDF डाउनलोड होईल व WhatsApp चॅट उघडेल. तिथे 📎 (अटॅच) → डॉक्युमेंट → डाउनलोड झालेली PDF निवडून <b>तुम्हाला स्वतः Send दाबावे लागेल</b>.');
+  if(b){b.disabled=false;b.textContent='WhatsApp / शेअर करा';b.onclick=waGo}}
+ catch(e){console.error(e);if(wa!==st)return;waS('❌ PDF तयार झाली नाही: '+esc(e&&e.message||e));if(b){b.disabled=false;b.textContent='PDF पुन्हा तयार करा';b.onclick=()=>waPrep(id)}}}
+function waNum(){const n=normMob(($('#waN')||{}).value);if(!okMob(n)){toast('बरोबर १० अंकी भारतीय मोबाईल नंबर टाका (६, ७, ८ किंवा ९ ने सुरू होणारा)');return null}return n}
+function waOpen(n){const w=window.open('https://wa.me/91'+n+'?text='+encodeURIComponent('हॉटेल वनश्री – बिल क्र. '+(wa?wa.bill:'')),'_blank');if(w)w.opener=null;else waS('⚠ WhatsApp उघडले नाही. पॉप-अप परवानगी द्या आणि "फक्त WhatsApp चॅट उघडा" दाबा.')}
+function waGo(){const n=waNum();if(!n)return;if(!wa||!wa.file)return toast('PDF अजून तयार नाही');const f=wa.file;
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  navigator.share({files:[f],title:'बिल '+wa.bill,text:'हॉटेल वनश्री – बिल क्र. '+wa.bill}).then(()=>waS('शेअर पर्याय उघडला होता. WhatsApp मध्ये चॅट निवडून <b>Send</b> दाबल्यावरच बिल पोहोचते. पाठवले की नाही ते WhatsApp मध्ये तपासा.')).catch(e=>{if(e&&e.name==='AbortError')return waS('शेअर रद्द केले. हवे असल्यास पुन्हा दाबा.');console.error(e);waS('❌ शेअर करता आले नाही ('+esc(e&&e.message||e)+'). "PDF डाउनलोड करा" वापरून फाईल WhatsApp मध्ये स्वतः जोडा.')})}
+ else{saveBlob(f,f.name);waS('📥 PDF डाउनलोड झाली. WhatsApp चॅट उघडत आहे — तिथे 📎 (अटॅच) → डॉक्युमेंट → डाउनलोड झालेली PDF निवडून <b>तुम्हाला स्वतः Send दाबावे लागेल</b>. PDF आपोआप पाठवली जात नाही.');waOpen(n)}}
+function waChat(){const n=waNum();if(!n)return;waS('WhatsApp चॅट उघडत आहे. PDF आधी "PDF डाउनलोड करा" ने डाउनलोड करा आणि चॅटमध्ये स्वतः अटॅच करा. तुम्हाला स्वतः Send दाबावे लागेल.');waOpen(n)}
+
+/* ---------- details, payments, status ---------- */
+function detail(id){
+ const o=orders.find(x=>x.id===id);if(!o)return toast('बिल सापडले नाही');const b=bal(o);
+ const upi=o.upiPending&&b>0?`<div class="note"><b>UPI अॅडव्हान्स तपासायचा आहे.</b> आधी UPI अॅप / बँक SMS मध्ये पैसे आले का ते बघा.<label>UPI ट्रान्झॅक्शन आयडी</label><input id="ur"><br><br><button class="btn" onclick="verifyUPI('${id}')">तपासले, ${R(Math.min(ADV,b))} मिळाले असे नोंदवा</button></div>`:'';
+ modal(`<div class="modalbar"><button onclick="showBill('${id}')">बिल बघा</button><button onclick="go('neworder','${id}')">ऑर्डर बदला</button><button onclick="closeM()">बंद करा</button></div>
+ <h3>${esc(o.bill)} · ${esc(o.name||'नाव नाही')} · ${mob(o)}</h3>
+ <p>${fd(o.date)} · ${o.people} माणसे · एकूण <b>${R(o.total)}</b> · मिळाले ${R(paid(o))} · बाकी <b>${R(b)}</b> · ${badge(o)}</p>
+ <label>ऑर्डरची स्थिती</label><select onchange="setStatus('${id}',this.value)">${['Pending','Confirmed','Completed','Cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${T[s]}</option>`).join('')}</select>
+ ${upi}
+ ${b>0?`<h3>पैसे मिळाले – नोंदवा</h3><div class="f2"><div><label>रक्कम</label><input id="pa" type="number" min="1" max="${b}" value="${b}"></div><div><label>कसे दिले</label><select id="pm"><option value="Cash">रोख</option><option value="UPI">UPI</option><option value="Card">कार्ड</option><option value="Other">इतर</option></select></div><div><label>UPI असल्यास ट्रान्झॅक्शन आयडी (आवश्यक)</label><input id="pr"></div></div><br><button class="btn" onclick="recPay('${id}')">पैसे सेव्ह करा</button>`:''}
+ <h3>पैशांचा तपशील</h3><table><tr><th>वेळ</th><th>प्रकार</th><th>आयडी</th><th class="n">रक्कम</th></tr>${(o.payments||[]).map(p=>`<tr><td>${fdt(p.at)}</td><td>${T[p.mode]||esc(p.mode)}</td><td>${esc(p.ref)}</td><td class="n">${R(p.amt)}</td></tr>`).join('')||'<tr><td colspan="4">अजून पैसे नाहीत</td></tr>'}</table>
+ <h3>बदलांचा इतिहास</h3><table>${o.history.map(h=>`<tr><td>${fdt(h.at)}</td><td>${esc(h.action)}</td><td>${esc(h.detail)}</td></tr>`).join('')}</table>`)}
+let pb=false;const addPay=async(...a)=>{if(pb)return;pb=true;try{await addPay0(...a)}finally{pb=false}};
+async function addPay0(o,amt,mode,ref){
+ const now=new Date().toISOString();o.payments.push({at:now,amt,mode,ref});
+ o.history.push({at:now,action:'पैसे',detail:`${R(amt)} मिळाले (${T[mode]||mode})${ref?' ('+ref+')':''}`});
+ if(mode==='UPI')o.upiPending=false;await put('orders',o);await load();toast('पैसे सेव्ह झाले');detail(o.id)}
+function verifyUPI(id){const o=orders.find(x=>x.id===id),r=$('#ur').value.trim();if(!r)return toast('ट्रान्झॅक्शन आयडी टाका');addPay(o,Math.min(ADV,bal(o)),'UPI',r)}
+function recPay(id){const o=orders.find(x=>x.id===id),a=parseFloat($('#pa').value),m=$('#pm').value,r=$('#pr').value.trim();
+ if(!(a>0)||a>bal(o))return toast('जास्तीत जास्त '+R(bal(o))+' पर्यंत रक्कम टाका');if(m==='UPI'&&!r)return toast('UPI ट्रान्झॅक्शन आयडी टाका');addPay(o,a,m,r)}
+async function setStatus(id,s){const o=orders.find(x=>x.id===id);if(s===o.status)return;
+ if(s==='Cancelled'&&!confirm('ही ऑर्डर रद्द करायची का?')){return detail(id)}
+ o.history.push({at:new Date().toISOString(),action:'स्थिती',detail:T[o.status]+' → '+T[s]});o.status=s;await put('orders',o);await load();toast('स्थिती बदलली');detail(id)}
+
+/* ---------- orders & search ---------- */
+function ordersV(){
+ $('#main').innerHTML=`<h2>जुनी बिले</h2><div class="tabs">${[['today','आज'],['week','या आठवड्यात'],['month','या महिन्यात'],['all','सर्व']].map(([k,l])=>`<button class="${ordP===k?'on':''}" onclick="ordP='${k}';ordersV()">${l}</button>`).join('')}</div>
+ <div class="f2"><div><label>पासून</label><input type="date" id="of" onchange="ordP='custom';ordList()"></div><div><label>पर्यंत</label><input type="date" id="ot" onchange="ordP='custom';ordList()"></div>
+ <div><label>नाव / मोबाईल / बिल क्रमांक शोधा</label><input id="oq" oninput="ordList()"></div><div><label>स्थिती</label><select id="os" onchange="ordList()"><option value="">सर्व</option>${['Pending','Confirmed','Completed','Cancelled'].map(s=>`<option value="${s}">${T[s]}</option>`).join('')}</select></div></div><div id="ol" style="margin-top:10px"></div>`;ordList()}
+function ordList(){
+ let[f,t]=ordP==='custom'?[$('#of').value||'0000-01-01',$('#ot').value||'9999-12-31']:range(ordP);
+ const s=$('#os').value,q=($('#oq').value||'').trim().toLowerCase(),qd=q.replace(/\D/g,'');
+ const a=orders.filter(o=>(ordP==='all'||(o.date>=f&&o.date<=t))&&(!s||o.status===s)&&(!q||o.name.toLowerCase().includes(q)||o.bill.toLowerCase().includes(q)||(qd&&(o.mobile.includes(qd)||o.mobile2.includes(qd))))).sort((x,y)=>y.date.localeCompare(x.date));
+ $('#ol').innerHTML=`<p><b>${a.length}</b> ऑर्डर · एकूण  ${R(sum(a.filter(o=>o.status!=='Cancelled'),o=>o.total))}</p>`+list(a)}
+function searchV(){
+ $('#main').innerHTML=`<h2>बिल शोधा</h2><div class="card"><div class="f2">
+ <div><label>मोबाईल नंबर (कोणताही एक)</label><input id="sm" inputmode="numeric" oninput="doSearch()"></div><div><label>बिल क्रमांक</label><input id="sb" oninput="doSearch()"></div>
+ <div><label>ग्राहकाचे नाव</label><input id="sn" oninput="doSearch()"></div><div><label>ऑर्डरची तारीख</label><input type="date" id="sd" onchange="doSearch()"></div></div></div><div id="sr"></div>`;doSearch()}
+function doSearch(){
+ const m=$('#sm').value.trim(),mn=normMob(m),b=$('#sb').value.trim().toLowerCase(),n=$('#sn').value.trim().toLowerCase(),d=$('#sd').value;
+ if(!m&&!b&&!n&&!d)return $('#sr').innerHTML='<div class="note">शोधण्यासाठी मोबाईल नंबर, बिल क्रमांक, नाव किंवा तारीख टाका.</div>';
+ const a=orders.filter(o=>(!m||(mn&&(o.mobile.includes(mn)||(o.mobile2||'').includes(mn)))||(!mn&&(o.mobile.includes(m)||(o.mobile2||'').includes(m))))&&(!b||o.bill.toLowerCase().includes(b))&&(!n||(o.name||'').toLowerCase().includes(n))&&(!d||o.date===d));
+ const live=a.filter(o=>o.status!=='Cancelled');
+ $('#sr').innerHTML=`<p><b>${a.length}</b> बिल${m?` · एकूण बिल ${R(sum(live,o=>o.total))} · बाकी ${R(sum(live,bal))}`:''}</p>`+list(a)}
+
+/* ---------- menu ---------- */
+function menuV(){
+ $('#main').innerHTML=`<h2>मेनू बदला</h2><div class="note">नाव किंवा दर बदलल्यास तो फक्त नवीन ऑर्डरला लागू होतो. जुन्या बिलांवर जुनेच दर राहतात.</div>
+ ${menu.map(m=>`<div class="card"><div class="f2"><div><label>पदार्थाचे नाव</label><input id="mn${m.id}" value="${esc(m.name)}"></div><div><label>दर (₹)</label><input id="mp${m.id}" type="number" min="1" value="${m.price}"></div></div>
+ <div class="row" style="margin-top:8px"><label><input type="checkbox" id="ma${m.id}" style="width:auto" ${m.active?'checked':''}> चालू (ऑर्डरसाठी उपलब्ध)</label><button class="btn" onclick="saveDish(${m.id})">बदल सेव्ह करा</button></div></div>`).join('')}
+ <div class="card"><h3>नवीन पदार्थ जोडा</h3><div class="f2"><div><label>पदार्थाचे नाव</label><input id="nn"></div><div><label>दर (₹)</label><input id="np" type="number" min="1"></div></div><br><button class="btn gold" onclick="addDish()">पदार्थ जोडा</button></div>`}
+const dupe=(n,id)=>menu.some(m=>m.id!==id&&m.name.toLowerCase()===n.toLowerCase());
+async function saveDish(id){const n=$('#mn'+id).value.trim(),p=parseFloat($('#mp'+id).value);
+ if(!n||!(p>0))return toast('नाव व दर टाका (दर ० पेक्षा जास्त हवा)');if(dupe(n,id))return toast('हे नाव आधीच आहे');
+ await put('menu',{id,name:n,price:p,active:$('#ma'+id).checked});await load();toast('पदार्थ सेव्ह झाला');menuV()}
+async function addDish(){const n=$('#nn').value.trim(),p=parseFloat($('#np').value);
+ if(!n||!(p>0))return toast('नाव व दर टाका (दर ० पेक्षा जास्त हवा)');if(dupe(n,0))return toast('हे नाव आधीच आहे');
+ await put('menu',{name:n,price:p,active:true});await load();toast('पदार्थ जोडला');menuV()}
+
+/* ---------- reports ---------- */
+let rt='sales';
+function reports(){const[f,t]=range('month');
+ $('#main').innerHTML=`<h2>रिपोर्ट</h2><div class="card no-print"><div class="f2"><div><label>रिपोर्ट</label><select id="rr" onchange="rt=this.value;rep()"><option value="sales">रोजची विक्री</option><option value="adv">अॅडव्हान्स रिपोर्ट</option><option value="pend">बाकी पैसे</option></select></div>
+ <div><label>पासून</label><input type="date" id="rf" value="${f}" onchange="rep()"></div><div><label>पर्यंत</label><input type="date" id="rtt" value="${t}" onchange="rep()"></div></div><br>
+ <button class="btn ghost" onclick="setR('today')">आज</button> <button class="btn ghost" onclick="setR('week')">या आठवड्यात</button> <button class="btn ghost" onclick="setR('month')">या महिन्यात</button> <button class="btn" onclick="window.print()">रिपोर्ट प्रिंट करा</button></div><div id="rb"></div>`;$('#rr').value=rt;rep()}
+function setR(p){const[f,t]=range(p);$('#rf').value=f;$('#rtt').value=t;rep()}
+function rep(){
+ const f=$('#rf').value||'0000-01-01',t=$('#rtt').value||'9999-12-31';
+ const a=orders.filter(o=>o.status!=='Cancelled'&&o.date>=f&&o.date<=t).sort((x,y)=>x.date.localeCompare(y.date));
+ const th=`<h3>${{sales:'रोजची विक्री रिपोर्ट',adv:'अॅडव्हान्स रिपोर्ट',pend:'बाकी पैशांचा रिपोर्ट'}[rt]}: ${fd(f==='0000-01-01'?'2000-01-01':f)} ते ${t==='9999-12-31'?'आजपर्यंत':fd(t)}</h3>`;let h;
+ if(rt==='sales'){const g={};a.forEach(o=>{(g[o.date]=g[o.date]||[]).push(o)});
+  h=`<table><tr><th>तारीख</th><th class="n">ऑर्डर</th><th class="n">विक्री</th><th class="n">अॅडव्हान्स</th><th class="n">बाकी</th></tr>${Object.keys(g).map(d=>`<tr><td>${fd(d)}</td><td class="n">${g[d].length}</td><td class="n">${R(sum(g[d],o=>o.total))}</td><td class="n">${R(sum(g[d],paid))}</td><td class="n">${R(sum(g[d],bal))}</td></tr>`).join('')||'<tr><td colspan="5">ऑर्डर नाहीत</td></tr>'}
+  <tr class="tot"><td>एकूण</td><td class="n">${a.length}</td><td class="n">${R(sum(a,o=>o.total))}</td><td class="n">${R(sum(a,paid))}</td><td class="n">${R(sum(a,bal))}</td></tr></table>`}
+ else{const x=rt==='adv'?a.filter(o=>paid(o)>0):a.filter(o=>bal(o)>0),k=rt==='adv'?paid:bal;
+  h=`<table><tr><th>बिल</th><th>तारीख</th><th>ग्राहक</th><th>स्थिती</th><th class="n">${rt==='adv'?'मिळाले':'बाकी'}</th></tr>${x.map(o=>`<tr><td>${esc(o.bill)}</td><td>${fd(o.date)}</td><td>${esc(o.name||'')} ${mob(o)}</td><td>${T[pstat(o)]}</td><td class="n">${R(k(o))}</td></tr>`).join('')||'<tr><td colspan="5">काही नाही</td></tr>'}
+  <tr class="tot"><td colspan="4">एकूण</td><td class="n">${R(sum(x,k))}</td></tr></table>`}
+ $('#rb').innerHTML='<div class="card">'+th+h+'</div>'}
+
+/* ---------- backup / restore / settings ---------- */
+function backup(){
+ $('#main').innerHTML=`<h2>बॅकअप आणि सेटिंग</h2>
+ <div class="warn"><b>माहिती फक्त याच फोन/कॉम्प्युटरवर आहे.</b> सर्व माहिती याच ब्राउझरमध्ये सेव्ह होते, इंटरनेट/क्लाउडवर नाही. ब्राउझरचा डेटा क्लिअर केला, प्रायव्हेट मोड वापरला किंवा फोन खराब झाला/हरवला तर माहिती कायमची जाऊ शकते. रोज बॅकअप फाईल डाउनलोड करा व दुसरीकडे जपून ठेवा.</div>
+ <div class="card"><h3>बॅकअप घ्या</h3><p>${orders.length} ऑर्डर · ${menu.length} पदार्थ</p><button class="btn" onclick="exportJSON()">बॅकअप घ्या (फाईल डाउनलोड)</button></div>
+ <div class="card"><h3>बॅकअप Restore करा</h3><p>बॅकअप फाईल आधी तपासली जाते. बरोबर असेल तरच तुम्हाला विचारून माहिती बदलली जाते. त्याआधी <b>आत्ताच्या माहितीचा सुरक्षित बॅकअप आपोआप डाउनलोड</b> होतो. फाईल चुकीची असेल तर आत्ताची माहिती जशीच्या तशी राहते.</p><input type="file" id="rf2" accept=".json,application/json"><br><br><button class="btn red" onclick="restore()">बॅकअप Restore करा</button></div>
+ <div class="card"><h3>हॉटेलची माहिती (बिलावर दिसेल)</h3><label>पत्ता (ऐच्छिक)</label><input id="ha" value="${esc((cfg.hotel||{}).addr||'')}"><label>फोन नंबर (ऐच्छिक)</label><input id="hp" value="${esc((cfg.hotel||{}).phone||'')}"><br><br><button class="btn" onclick="saveHotel()">सेव्ह करा</button></div>
+ <div class="card"><h3>UPI सेटिंग</h3><label>हॉटेलचा UPI आयडी (उदा. name@bank)</label><input id="up" value="${esc(cfg.upi)}"><br><br><button class="btn" onclick="saveUPI()">UPI आयडी सेव्ह करा</button></div>`}
+async function saveHotel(){await put('meta',{k:'hotel',v:{addr:$('#ha').value.trim().slice(0,150),phone:$('#hp').value.trim().slice(0,40)}});await load();toast('हॉटेलची माहिती सेव्ह झाली')}
+async function saveUPI(){const v=$('#up').value.trim();if(v&&!/^[\w.\-]+@[\w.\-]+$/.test(v))return toast('बरोबर UPI आयडी टाका (उदा. name@bank)');await put('meta',{k:'upi',v});await load();toast('UPI आयडी सेव्ह झाला')}
+async function exportJSON(safety){
+ const o=await all('orders'),m=await all('menu'),d={app:'vanashree',version:1,dbName:'vanashreeDB',dbVersion:1,exported:new Date().toISOString(),counts:{orders:o.length,menu:m.length},orders:o,menu:m,meta:await all('meta')};
+ saveBlob(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),(safety?'vanashree-before-restore-':'vanashree-backup-')+todayStr()+'.json');
+ if(!safety){await put('meta',{k:'lastBackup',v:Date.now()});toast('बॅकअप डाउनलोड झाला')}}
+function checkBackup(d){
+ if(!d||typeof d!=='object'||Array.isArray(d))return'फाईलची रचना बरोबर नाही';
+ if(d.app!=='vanashree')return'ही हॉटेल वनश्रीची बॅकअप फाईल नाही';
+ if(!Array.isArray(d.orders)||!Array.isArray(d.menu))return'बॅकअपमध्ये ऑर्डर किंवा मेनूची यादी नाही';
+ if(d.meta!==undefined&&!Array.isArray(d.meta))return'बॅकअपमधील सेटिंगचा भाग बरोबर नाही';
+ const ids=new Set();
+ for(let i=0;i<d.orders.length;i++){const o=d.orders[i],n='ऑर्डर '+(i+1);
+  if(!o||typeof o!=='object'||Array.isArray(o))return n+' बरोबर नाही';
+  if(typeof o.id!=='string'||!/^[\w-]+$/.test(o.id))return n+': आयडी बरोबर नाही';
+  if(ids.has(o.id))return n+': आयडी दोनदा आहे';ids.add(o.id);
+  }
+ for(let i=0;i<d.menu.length;i++){const m=d.menu[i];
+  if(!m||typeof m!=='object'||typeof m.name!=='string'||!isFinite(Number(m.price)))return'पदार्थ '+(i+1)+' बरोबर नाही';
+  if(m.id!==undefined&&!(Number.isInteger(m.id)&&m.id>0))return'पदार्थ '+(i+1)+': आयडी बरोबर नाही'}
+ for(let i=0;i<(d.meta||[]).length;i++){const m=d.meta[i];if(!m||typeof m.k!=='string')return'सेटिंग '+(i+1)+' बरोबर नाही'}
+ return''}
+const irregular=d=>d.orders.filter(o=>['items','payments','history'].some(k=>!Array.isArray(o[k]))||!(o.total!=null&&isFinite(Number(o.total)))||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')).length;
+let rsBusy=false;
+async function restore(){
+ if(rsBusy)return;const f=$('#rf2').files[0];if(!f)return toast('आधी बॅकअप फाईल निवडा');
+ let d;try{d=JSON.parse(await f.text())}catch(e){return toast('ही फाईल वाचता आली नाही (JSON चुकीचे). आत्ताची माहिती तशीच आहे.')}
+ const err=checkBackup(d);if(err)return toast('बॅकअप चुकीचा आहे: '+err+'. आत्ताची माहिती तशीच आहे.');
+ if(!confirm(`या बॅकअपमध्ये ${d.orders.length} ऑर्डर व ${d.menu.length} पदार्थ आहेत${d.exported?' (दिनांक '+fdt(d.exported)+')':''}.\nआत्ता ${orders.length} ऑर्डर व ${menu.length} पदार्थ आहेत.\n${irregular(d)?irregular(d)+' जुन्या ऑर्डरमध्ये काही माहिती अपूर्ण आहे; ती सुरक्षित डीफॉल्टने दाखवली जाईल, काहीही पुसले जाणार नाही.\n':''}\nRestore केल्यावर आत्ताची माहिती या बॅकअपने बदलली जाईल. आधी आत्ताच्या माहितीचा सुरक्षित बॅकअप डाउनलोड होईल.\n\nपुढे जायचे का?`))return;
+ rsBusy=true;
+ try{await exportJSON(true);
+  await new Promise((res,rej)=>{const t=db.transaction(['orders','menu','meta'],'readwrite');
+   [['orders',d.orders],['menu',d.menu],['meta',d.meta||[]]].forEach(([s,rows])=>{const o=t.objectStore(s);o.clear();rows.forEach(x=>o.put(x))});
+   t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('रद्द झाले'))});
+  await load();toast('बॅकअप Restore झाला: '+orders.length+' ऑर्डर');go('dash')}
+ catch(e){console.error(e);toast('Restore झाला नाही, आत्ताची माहिती तशीच आहे. ('+(e&&e.message||e)+')')}
+ finally{rsBusy=false}}
+
+/* ---------- start ---------- */
+window.addEventListener('error',e=>{console.error(e.error||e.message);toast('काहीतरी चूक झाली. पुन्हा प्रयत्न करा.')});
+window.addEventListener('unhandledrejection',e=>{console.error(e.reason);toast('काहीतरी चूक झाली: '+((e.reason&&e.reason.message)||'पुन्हा प्रयत्न करा'))});
+if('serviceWorker' in navigator){
+ const had=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').then(reg=>{
+  const show=w=>{if(w&&navigator.serviceWorker.controller){$('#upd').hidden=false;$('#updBtn').onclick=()=>w.postMessage('SKIP_WAITING')}};
+  if(reg.waiting)show(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')show(w)})});
+  reg.update().catch(()=>{})}).catch(e=>console.warn('PWA offline setup:',e)))}
+(async()=>{
+ try{await openDB();await load();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(!menu.length){for(const[n,p]of[['Gavran Chicken Thali',250],['Mutton Thali',300],['Andagiri Thali',160],['Shakahari Thali',220]])await put('menu',{name:n,price:p,active:true});await load()}
+  go('dash')}
+ catch(e){$('#main').innerHTML='<div class="warn">या ब्राउझरमध्ये माहिती सेव्ह होत नाही (प्रायव्हेट मोड बंद करा). साधी ब्राउझर विंडो वापरा.  '+esc(e&&e.message)+'</div>'}
+})();
+
+</script>
+</body></html>
